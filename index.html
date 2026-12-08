@@ -83,11 +83,43 @@ h1 {
   margin-bottom: 15px;
 }
 
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(calc(100% + 2px), 362px);
+  box-sizing: border-box;
+  margin: 9px auto 10px;
+}
+
+.top-controls #tutorialOpen {
+  flex: 0 0 auto;
+  min-width: 76px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #536781;
+  border-radius: 9px;
+  background: #263b58;
+  color: #eaf2ff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  margin: 0 0 0 auto;
+}
+
+.top-controls #tutorialOpen:active {
+  transform: scale(.96);
+}
+
 .stats {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 0 3px 12px;
+  width: min(calc(100% + 2px), 362px);
+  box-sizing: border-box;
+  margin: 0 auto 12px;
 }
 
 .stat {
@@ -381,6 +413,7 @@ body.slow-motion .flame-trail {
 }
 
 #message {
+  display: none;
   min-height: 30px;
   padding: 7px 0 4px;
   font-size: 13px;
@@ -404,6 +437,19 @@ body.slow-motion .flame-trail {
 
 .controls .empty {
   visibility: hidden;
+}
+
+
+@media (max-width: 380px) {
+  .top-controls { gap: 5px; }
+  .mode-icon-wrap { flex: 0 0 auto; width: max-content; min-width: 0; }
+  .mode-option .mode-icon-wrap { flex: 0 0 auto; width: max-content; min-width: 0; }
+  .mode-options-list { left: 41px; width: 157px; }
+  .mode-option .mode-icon,
+  .mode-option .mode-icon.single { width: 27px; height: 27px; flex-basis: 27px; }
+  .mode-icon { width: 27px; height: 27px; flex-basis: 27px; }
+  .mode-icon.single { width: 30px; height: 30px; flex-basis: 30px; }
+  .top-controls #tutorialOpen { min-width: 66px; padding: 0 8px; }
 }
 
 @media (min-width: 600px) {
@@ -603,77 +649,162 @@ body.slow-motion .cell {
 }
 
 .mode-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  color: #e4edfa;
+  z-index: 30;
+}
+
+.mode-trigger {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  margin: 12px 0;
-  color: #e4edfa;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.mode-label {
-  white-space: nowrap;
-}
-
-.mode-arrow {
-  width: 34px;
-  height: 34px;
-  padding: 0;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 3px 10px 3px 8px;
   border: 1px solid #536781;
-  border-radius: 7px;
+  border-radius: 10px;
   background: #202b3d;
   color: #e4edfa;
-  font-size: 20px;
-  font-weight: 800;
+  cursor: pointer;
   touch-action: manipulation;
 }
 
-.mode-current {
-  min-width: 90px;
-  text-align: center;
-  color: #d9eaff;
-  font-size: 14px;
-  font-weight: 900;
+.mode-chevron {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-right: 2px solid #e4edfa;
+  border-bottom: 2px solid #e4edfa;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform .16s ease;
 }
 
+.mode-menu.open .mode-chevron {
+  transform: rotate(225deg) translate(-2px, -1px);
+}
+
+.mode-divider {
+  width: 1px;
+  height: 34px;
+  flex: 0 0 1px;
+  background: rgba(202, 222, 247, .48);
+}
 
 .mode-current {
   min-width: 0;
-  min-height: 52px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  text-align: center;
-  color: #d9eaff;
-  font-size: 14px;
-  font-weight: 900;
 }
+
 .mode-icon-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 175px;
-  width: 175px;
-  height: 48px;
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 0;
+  height: 44px;
   box-sizing: border-box;
-  gap: 5px;
-  padding: 6px 8px;
+  gap: 3px;
+  padding: 4px 5px;
   border-radius: 9px;
   background: rgba(255, 255, 255, .14);
 }
+
 .mode-icon {
   display: block;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
   object-fit: contain;
   object-position: center center;
 }
-.mode-icon.single { width: 36px; height: 36px; flex-basis: 36px; }
+
+.mode-icon.single { width: 31px; height: 31px; flex-basis: 31px; }
 .mode-icon-beam { filter: drop-shadow(0 0 3px rgba(255, 220, 35, .75)) drop-shadow(0 0 6px rgba(255, 205, 20, .5)); }
+
+.mode-options-list {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 41px;
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  width: 157px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 5px;
+  border: 1px solid #536781;
+  border-radius: 10px;
+  background: #202b3d;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .42);
+  z-index: 50;
+}
+
+.mode-menu.open .mode-options-list { display: flex; }
+
+.mode-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #e4edfa;
+  text-align: center;
+  font-size: 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mode-option > span:not(.mode-icon-wrap) { display: none; }
+
+.mode-trigger:hover {
+  border-color: #6687ad;
+  background: #28364d;
+}
+
+.mode-option:hover,
+.mode-option:active,
+.mode-option.selected {
+  background: transparent;
+}
+
+.mode-option .mode-icon-wrap {
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 0;
+  height: 44px;
+  padding: 4px 5px;
+  gap: 3px;
+  background: rgba(255, 255, 255, .14);
+  transition: background-color .14s ease, box-shadow .14s ease;
+}
+
+.mode-option:hover .mode-icon-wrap,
+.mode-option:focus-visible .mode-icon-wrap,
+.mode-option:active .mode-icon-wrap {
+  background: rgba(126, 178, 240, .34);
+  box-shadow: inset 0 0 0 1px rgba(173, 212, 255, .55);
+}
+
+.mode-option .mode-icon,
+.mode-option .mode-icon.single {
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+}
 
 .mode-menu.disabled {
   opacity: 0.55;
@@ -962,22 +1093,32 @@ html.game-running .game {
 <main class="game">
   <h1>MISSILE SURVIVOR</h1>
 
-  <div class="stats">
-    <div class="stat">
-      <div class="stat-label">SCORE</div>
-      <div class="stat-value" id="score">0</div>
+  <div class="top-controls">
+    <div class="mode-menu" id="modeMenu">
+      <button class="mode-trigger" id="modeTrigger" type="button" aria-label="モードを選択" aria-expanded="false" aria-haspopup="true">
+        <span class="mode-chevron" aria-hidden="true"></span>
+        <span class="mode-divider" aria-hidden="true"></span>
+        <span class="mode-current" id="modeCurrent" aria-label="ALL"></span>
+      </button>
+      <div class="mode-options-list" id="modeOptionsList" role="menu" aria-label="モード一覧"></div>
     </div>
+    <button id="tutorialOpen" type="button">遊び方</button>
+  </div>
+
+  <div class="stats">
     <div class="stat">
       <div class="stat-label">TIME</div>
       <div class="stat-value" id="time">0.0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">SCORE</div>
+      <div class="stat-value" id="score">0</div>
     </div>
     <div class="stat">
       <div class="stat-label">BEST</div>
       <div class="stat-value" id="best">0</div>
     </div>
   </div>
-
-  <button id="tutorialOpen" type="button">遊び方</button>
 
   <div id="stage">
     <canvas id="starfield" aria-hidden="true"></canvas>
@@ -1032,12 +1173,6 @@ html.game-running .game {
     <button data-dir="right">→</button>
   </div>
 
-  <div class="mode-menu" id="modeMenu">
-    <span class="mode-label">モード:</span>
-    <button class="mode-arrow" id="modePrev" aria-label="前のモード">‹</button>
-    <span class="mode-current" id="modeCurrent" aria-label="ALL"></span>
-    <button class="mode-arrow" id="modeNext" aria-label="次のモード">›</button>
-  </div>
     <section id="onlineRanking">
     <h2>ONLINE RANKING</h2>
 
@@ -1284,13 +1419,10 @@ const modeIllustrations = {
   special: "data:image/png;base64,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"
 };
 
-function renderModeIllustrations() {
-  const current = modeOptions.find(mode => mode.value === selectedMode);
-  const values = selectedMode === "all"
-    ? ["normal", "fast", "big", "special"]
-    : [selectedMode];
-  modeCurrent.replaceChildren();
-  modeCurrent.setAttribute("aria-label", current.label);
+const modeTrigger = document.getElementById("modeTrigger");
+const modeOptionsList = document.getElementById("modeOptionsList");
+
+function createModeIconWrap(values) {
   const wrapper = document.createElement("span");
   wrapper.className = "mode-icon-wrap";
   for (const value of values) {
@@ -1301,40 +1433,68 @@ function renderModeIllustrations() {
     img.draggable = false;
     wrapper.appendChild(img);
   }
-  modeCurrent.appendChild(wrapper);
+  return wrapper;
 }
+
+function closeModeMenu() {
+  modeMenu.classList.remove("open");
+  modeTrigger.setAttribute("aria-expanded", "false");
+}
+
+function renderModeIllustrations() {
+  const current = modeOptions.find(mode => mode.value === selectedMode);
+  const values = selectedMode === "all"
+    ? ["normal", "fast", "big", "special"]
+    : [selectedMode];
+
+  modeCurrent.replaceChildren();
+  modeCurrent.setAttribute("aria-label", current.label);
+  modeCurrent.appendChild(createModeIconWrap(values));
+
+  modeOptionsList.replaceChildren();
+  for (const mode of modeOptions) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "mode-option" + (mode.value === selectedMode ? " selected" : "");
+    option.setAttribute("role", "menuitem");
+    option.setAttribute("aria-label", mode.label);
+    option.setAttribute("aria-checked", String(mode.value === selectedMode));
+
+    const optionValues = mode.value === "all"
+      ? ["normal", "fast", "big", "special"]
+      : [mode.value];
+
+    option.appendChild(createModeIconWrap(optionValues));
+
+    option.addEventListener("click", () => {
+      if (running) return;
+      selectedMode = mode.value;
+      renderModeIllustrations();
+      closeModeMenu();
+      best = readBest();
+      bestElement.textContent = best;
+      loadOnlineRanking();
+    });
+
+    modeOptionsList.appendChild(option);
+  }
+}
+
+modeTrigger.addEventListener("click", () => {
+  if (running) return;
+  const isOpen = modeMenu.classList.toggle("open");
+  modeTrigger.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.addEventListener("click", event => {
+  if (!modeMenu.contains(event.target)) closeModeMenu();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeModeMenu();
+});
 
 renderModeIllustrations();
-
-function changeMode(direction) {
-  if (running) return;
-
-  let index = modeOptions.findIndex(
-    mode => mode.value === selectedMode
-  );
-
-  index =
-    (index + direction + modeOptions.length) %
-    modeOptions.length;
-
-  selectedMode = modeOptions[index].value;
-  renderModeIllustrations();
-
-  best = readBest();
-  bestElement.textContent = best;
-
-  loadOnlineRanking();
-}
-
-document.getElementById("modePrev").addEventListener(
-  "click",
-  () => changeMode(-1)
-);
-
-document.getElementById("modeNext").addEventListener(
-  "click",
-  () => changeMode(1)
-);
 
 let player = { x: 2, y: 2 };
 let missiles = [];
