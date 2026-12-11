@@ -1432,7 +1432,7 @@ const modeIllustrations = {
 };
 
 modeIllustrations.mogomogo = "data:image/svg+xml," + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 48"><defs><radialGradient id="g" cx="32%" cy="27%" r="78%"><stop offset="0" stop-color="#c9f5a0"/><stop offset=".38" stop-color="#a9e47a"/><stop offset=".72" stop-color="#8bcb5e"/><stop offset="1" stop-color="#72b64c"/></radialGradient></defs><g fill="url(#g)"><circle cx="94" cy="24" r="14"/><circle cx="56" cy="24" r="11.5"/><circle cx="23" cy="24" r="9"/></g></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 48"><defs><radialGradient id="g" cx="32%" cy="27%" r="78%"><stop offset="0" stop-color="#c9f5a0"/><stop offset=".38" stop-color="#a9e47a"/><stop offset=".72" stop-color="#8bcb5e"/><stop offset="1" stop-color="#72b64c"/></radialGradient></defs><g fill="url(#g)"><circle cx="22" cy="24" r="7"/><circle cx="40" cy="24" r="9"/><circle cx="62" cy="24" r="11.5"/><circle cx="88" cy="24" r="14"/></g></svg>'
 );
 
 const modeTrigger = document.getElementById("modeTrigger");
@@ -2006,7 +2006,7 @@ function spawnMogomogo() {
     dirY = -1;
   }
 
-  const sizes = [28, 23, 18];
+  const sizes = [28, 23, 18, 14];
   const creature = {
     side,
     entryX,
@@ -2016,7 +2016,7 @@ function spawnMogomogo() {
     y,
     distance: 0,
     speed: 170,
-    spacing: 24,
+    spacing: 20,
     phase: "approach",
     approachTarget: { x: entryX, y: entryY },
     route: [],
@@ -2027,7 +2027,7 @@ function spawnMogomogo() {
     segments: []
   };
 
-  for (let i = 2; i >= 0; i--) {
+  for (let i = 3; i >= 0; i--) {
     creature.history.push({
       x: x - dirX * creature.spacing * i,
       y: y - dirY * creature.spacing * i,
@@ -2109,7 +2109,7 @@ function updateMogomogoCreatures(dt, speedFactor, now) {
       }
     }
 
-    const oldestNeeded = creature.distance - creature.spacing * 2 - 40;
+    const oldestNeeded = creature.distance - creature.spacing * 3 - 40;
     while (creature.history.length > 6 && creature.history[1].d < oldestNeeded) {
       creature.history.shift();
     }
@@ -2587,6 +2587,25 @@ function getCollidingMissile() {
   }) || null;
 }
 
+function destroyMogomogoSegment(creature, segment) {
+  const targets = segment.index === 0
+    ? creature.segments.filter(item => item.alive).sort((a, b) => a.index - b.index)
+    : [segment];
+
+  targets.forEach((target, order) => {
+    if (!target.alive) return;
+    target.alive = false;
+    target.element.remove();
+    addGauge(5);
+    awardMissileFragments("mogomogo", target.x, target.y);
+    if (order === 0) {
+      createExplosion(target.x, target.y);
+    } else {
+      setTimeout(() => createExplosion(target.x, target.y), order * 105);
+    }
+  });
+}
+
 function checkFlameCollisions(dt, timeScale) {
   const g = getLayout();
 
@@ -2675,11 +2694,7 @@ function checkFlameCollisions(dt, timeScale) {
       });
 
       if (hit) {
-        segment.alive = false;
-        segment.element.remove();
-        addGauge(5);
-        awardMissileFragments("mogomogo", segment.x, segment.y);
-        createExplosion(segment.x, segment.y);
+        destroyMogomogoSegment(creature, segment);
       }
     }
   }
@@ -3025,10 +3040,7 @@ function updateElectromagneticWaves(now) {
   for (const creature of mogomogoCreatures) {
     for (const segment of creature.segments) {
       if (segment.alive && segment.electromagneticHit) {
-        segment.alive = false;
-        segment.element.remove();
-        awardMissileFragments("mogomogo", segment.x, segment.y);
-        createExplosion(segment.x, segment.y);
+        destroyMogomogoSegment(creature, segment);
       }
     }
   }
