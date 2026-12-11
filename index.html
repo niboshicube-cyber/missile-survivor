@@ -2922,11 +2922,25 @@ function getApproachingThreat() {
   const playerBottom = py + g.cellHeight / 2;
 
   const mogomogoThreat = mogomogoCreatures.some(creature =>
-    creature.segments.some(segment =>
-      segment.alive &&
-      Math.abs(segment.x - px) < g.cellWidth * 1.8 &&
-      Math.abs(segment.y - py) < g.cellHeight * 1.8
-    )
+    creature.segments.some(segment => {
+      if (!segment.alive) return false;
+
+      const segmentDistance =
+        creature.distance - creature.spacing * segment.index;
+      const previousPoint = sampleMogomogoPath(
+        creature,
+        segmentDistance - 2
+      );
+      const moveX = segment.x - previousPoint.x;
+      const moveY = segment.y - previousPoint.y;
+      const towardPlayer =
+        (px - segment.x) * moveX +
+        (py - segment.y) * moveY > 0;
+
+      return towardPlayer &&
+        Math.abs(segment.x - px) < g.cellWidth * 1.8 &&
+        Math.abs(segment.y - py) < g.cellHeight * 1.8;
+    })
   );
 
   const regularThreat = missiles.some(m => {
