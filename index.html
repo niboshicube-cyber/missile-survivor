@@ -89,7 +89,7 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  width: min(100%, 360px);
+  width: min(calc(100% + 2px), 362px);
   box-sizing: border-box;
   margin: 9px auto 10px;
 }
@@ -117,7 +117,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: min(100%, 360px);
+  width: min(calc(100% + 2px), 362px);
   box-sizing: border-box;
   margin: 0 auto 12px;
 }
@@ -225,17 +225,6 @@ html.game-running #stage {
   height: 18px;
   background: var(--missile-color);
   border-radius: 0 50% 50% 0;
-  z-index: 5;
-  pointer-events: none;
-  will-change: left, top;
-}
-
-.mogomogo-segment {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 27%, #c9f5a0 0%, #a9e47a 38%, #8bcb5e 72%, #72b64c 100%);
-  border: 0;
-  box-shadow: 0 0 7px rgba(123, 196, 82, .48), inset -2px -3px 5px rgba(55, 100, 30, .22);
   z-index: 5;
   pointer-events: none;
   will-change: left, top;
@@ -455,7 +444,7 @@ body.slow-motion .flame-trail {
   .top-controls { gap: 5px; }
   .mode-icon-wrap { flex: 0 0 auto; width: max-content; min-width: 0; }
   .mode-option .mode-icon-wrap { flex: 0 0 auto; width: max-content; min-width: 0; }
-  .mode-options-list { left: 41px; width: max-content; }
+  .mode-options-list { left: 41px; width: 157px; }
   .mode-option .mode-icon,
   .mode-option .mode-icon.single { width: 27px; height: 27px; flex-basis: 27px; }
   .mode-icon { width: 27px; height: 27px; flex-basis: 27px; }
@@ -764,7 +753,7 @@ body.slow-motion .cell {
 .mode-option {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0;
   width: 100%;
   min-height: 44px;
@@ -781,10 +770,15 @@ body.slow-motion .cell {
 
 .mode-option > span:not(.mode-icon-wrap) { display: none; }
 
+.mode-trigger:hover {
+  border-color: #6687ad;
+  background: #28364d;
+}
+
+.mode-option:hover,
 .mode-option:active,
 .mode-option.selected {
-  border-color: #6687ad;
-  background: rgba(103, 151, 205, .22);
+  background: transparent;
 }
 
 .mode-option .mode-icon-wrap {
@@ -795,6 +789,14 @@ body.slow-motion .cell {
   padding: 4px 5px;
   gap: 3px;
   background: rgba(255, 255, 255, .14);
+  transition: background-color .14s ease, box-shadow .14s ease;
+}
+
+.mode-option:hover .mode-icon-wrap,
+.mode-option:focus-visible .mode-icon-wrap,
+.mode-option:active .mode-icon-wrap {
+  background: rgba(126, 178, 240, .34);
+  box-shadow: inset 0 0 0 1px rgba(173, 212, 255, .55);
 }
 
 .mode-option .mode-icon,
@@ -997,7 +999,8 @@ html.game-running .game {
   box-shadow:0 0 3px 1px currentColor,0 0 7px 2px currentColor;
   animation:fragment-scatter 1800ms linear forwards;
 }
-@keyframes fragment-scatter{  0%{transform:translate(0,0) scale(.65);opacity:0}
+@keyframes fragment-scatter{
+  0%{transform:translate(0,0) scale(.65);opacity:0}
   8%{transform:translate(0,0) scale(1.25);opacity:1}
   78%{opacity:1}
   100%{transform:translate(var(--dx),var(--dy)) scale(.8);opacity:0}
@@ -1406,8 +1409,7 @@ const modeOptions = [
   { value: "normal", label: "NORMAL" },
   { value: "fast", label: "FAST" },
   { value: "big", label: "BIG" },
-  { value: "special", label: "BEAM" },
-  { value: "mogomogo", label: "モゴモゴ" }
+  { value: "special", label: "BEAM" }
 ];
 
 const modeIllustrations = {
@@ -1416,10 +1418,6 @@ const modeIllustrations = {
   big: "data:image/png;base64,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",
   special: "data:image/png;base64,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"
 };
-
-modeIllustrations.mogomogo = "data:image/svg+xml," + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 48"><defs><radialGradient id="g" cx="32%" cy="27%" r="78%"><stop offset="0" stop-color="#c9f5a0"/><stop offset=".38" stop-color="#a9e47a"/><stop offset=".72" stop-color="#8bcb5e"/><stop offset="1" stop-color="#72b64c"/></radialGradient></defs><g fill="url(#g)"><circle cx="94" cy="24" r="14"/><circle cx="56" cy="24" r="11.5"/><circle cx="23" cy="24" r="9"/></g></svg>'
-);
 
 const modeTrigger = document.getElementById("modeTrigger");
 const modeOptionsList = document.getElementById("modeOptionsList");
@@ -1500,8 +1498,6 @@ renderModeIllustrations();
 
 let player = { x: 2, y: 2 };
 let missiles = [];
-let mogomogoCreatures = [];
-let lastMogomogoSpawnTime = 0;
 let running = false;
 let startTime = 0;
 let previousTime = 0;
@@ -1566,7 +1562,7 @@ function createFragmentBurst(x, y) {
 }
 
 function awardMissileFragments(type, x, y) {
-  const amount = type === "fast" ? 2 : type === "big" ? 3 : type === "mogomogo" ? 2 : 1;
+  const amount = type === "fast" ? 2 : type === "big" ? 3 : 1;
   runFragments += amount;
   saveTotalFragments(readTotalFragments() + amount);
   createFragmentBurst(x, y);
@@ -1762,52 +1758,11 @@ function drawMissile(m) {
   m.element.style.top = (m.y - m.h / 2) + "px";
 }
 
-function sampleMogomogoPath(creature, distance) {
-  const points = creature.history;
-  if (distance <= points[0].d) return { x: points[0].x, y: points[0].y };
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
-    if (distance <= b.d) {
-      const span = b.d - a.d || 1;
-      const t = Math.max(0, Math.min(1, (distance - a.d) / span));
-      return {
-        x: a.x + (b.x - a.x) * t,
-        y: a.y + (b.y - a.y) * t
-      };
-    }
-  }
-  const last = points[points.length - 1];
-  return { x: last.x, y: last.y };
-}
-
-function drawMogomogo(creature, now) {
-  creature.segments.forEach(segment => {
-    if (!segment.alive) return;
-    const p = sampleMogomogoPath(
-      creature,
-      creature.distance - creature.spacing * segment.index
-    );
-    const dx = creature.lastDirectionX;
-    const dy = creature.lastDirectionY;
-    const wobble = Math.sin(now * 0.018 + segment.index * 1.55) * 1.05;
-    const x = p.x - dy * wobble;
-    const y = p.y + dx * wobble;
-    segment.x = x;
-    segment.y = y;
-    segment.element.style.left = (x - segment.radius) + "px";
-    segment.element.style.top = (y - segment.radius) + "px";
-  });
-}
-
 function render() {
   drawPlayer();
   drawFlameTrails();
 
   for (const m of missiles) drawMissile(m);
-
-  const renderTime = performance.now();
-  for (const creature of mogomogoCreatures) drawMogomogo(creature, renderTime);
 
   for (const special of specialMissiles) {
     drawSpecialMissile(special);
@@ -1900,222 +1855,6 @@ function spawnMissile() {
   stage.appendChild(m.element);
   missiles.push(m);
   drawMissile(m);
-}
-
-function createMogomogoRoute(creature, g) {
-  const cw = g.cellWidth;
-  const ch = g.cellHeight;
-  const centerX = index => g.gridLeft + (index + 0.5) * cw;
-  const centerY = index => g.gridTop + (index + 0.5) * ch;
-  const randomOther = current => {
-    let value = Math.floor(Math.random() * SIZE);
-    while (value === current) value = Math.floor(Math.random() * SIZE);
-    return value;
-  };
-  const entryX = creature.entryX;
-  const entryY = creature.entryY;
-
-  if (creature.side === 0) {
-    const farX = centerX(SIZE - 1);
-    const otherY = centerY(randomOther(creature.entryRow));
-    creature.route = [
-      { x: farX, y: entryY },
-      { x: farX, y: otherY },
-      { x: entryX, y: otherY },
-      { x: entryX, y: entryY }
-    ];
-  } else if (creature.side === 1) {
-    const farX = centerX(0);
-    const otherY = centerY(randomOther(creature.entryRow));
-    creature.route = [
-      { x: farX, y: entryY },
-      { x: farX, y: otherY },
-      { x: entryX, y: otherY },
-      { x: entryX, y: entryY }
-    ];
-  } else if (creature.side === 2) {
-    const farY = centerY(SIZE - 1);
-    const otherX = centerX(randomOther(creature.entryCol));
-    creature.route = [
-      { x: entryX, y: farY },
-      { x: otherX, y: farY },
-      { x: otherX, y: entryY },
-      { x: entryX, y: entryY }
-    ];
-  } else {
-    const farY = centerY(0);
-    const otherX = centerX(randomOther(creature.entryCol));
-    creature.route = [
-      { x: entryX, y: farY },
-      { x: otherX, y: farY },
-      { x: otherX, y: entryY },
-      { x: entryX, y: entryY }
-    ];
-  }
-
-  creature.routeIndex = 0;
-  creature.phase = "route";
-}
-
-function spawnMogomogo() {
-  const g = getLayout();
-  const side = Math.floor(Math.random() * 4);
-  const row = side === 2
-    ? Math.floor(Math.random() * 3)
-    : side === 3
-      ? 3 + Math.floor(Math.random() * 3)
-      : Math.floor(Math.random() * SIZE);
-  const col = side === 0
-    ? Math.floor(Math.random() * 3)
-    : side === 1
-      ? 3 + Math.floor(Math.random() * 3)
-      : Math.floor(Math.random() * SIZE);
-  const entryX = g.gridLeft + (col + 0.5) * g.cellWidth;
-  const entryY = g.gridTop + (row + 0.5) * g.cellHeight;
-  const startOffset = 22;
-  let x = entryX;
-  let y = entryY;
-  let dirX = 0;
-  let dirY = 0;
-
-  if (side === 0) {
-    x = -startOffset;
-    dirX = 1;
-  } else if (side === 1) {
-    x = g.width + startOffset;
-    dirX = -1;
-  } else if (side === 2) {
-    y = -startOffset;
-    dirY = 1;
-  } else {
-    y = g.height + startOffset;
-    dirY = -1;
-  }
-
-  const sizes = [28, 23, 18];
-  const creature = {
-    side,
-    entryX,
-    entryY,    entryRow: row,
-    entryCol: col,
-    x,
-    y,
-    distance: 0,
-    speed: 170,
-    spacing: 24,
-    phase: "approach",
-    approachTarget: { x: entryX, y: entryY },
-    route: [],
-    routeIndex: 0,
-    lastDirectionX: dirX,
-    lastDirectionY: dirY,
-    history: [],
-    segments: []
-  };
-
-  for (let i = 2; i >= 0; i--) {
-    creature.history.push({
-      x: x - dirX * creature.spacing * i,
-      y: y - dirY * creature.spacing * i,
-      d: -creature.spacing * i
-    });
-  }
-
-  sizes.forEach((size, index) => {
-    const element = document.createElement("div");
-    element.className = "mogomogo-segment";
-    element.style.width = size + "px";
-    element.style.height = size + "px";
-    stage.appendChild(element);
-    creature.segments.push({
-      index,
-      radius: size / 2,
-      alive: true,
-      electromagneticHit: false,
-      x,
-      y,
-      element
-    });
-  });
-
-  mogomogoCreatures.push(creature);
-  drawMogomogo(creature, performance.now());
-}
-
-function updateMogomogoCreatures(dt, speedFactor, now) {
-  const remainingCreatures = [];
-
-  for (const creature of mogomogoCreatures) {
-    let travel = creature.speed * speedFactor * dt;
-    let safety = 0;
-
-    while (travel > 0.01 && safety++ < 10) {
-      const target = creature.phase === "approach"
-        ? creature.approachTarget
-        : creature.route[creature.routeIndex];
-      const dx = target.x - creature.x;
-      const dy = target.y - creature.y;
-      const distance = Math.hypot(dx, dy);
-
-      if (distance < 0.5) {
-        creature.x = target.x;
-        creature.y = target.y;
-        if (creature.phase === "approach") {
-          createMogomogoRoute(creature, getLayout());
-        } else {
-          creature.routeIndex = (creature.routeIndex + 1) % creature.route.length;
-        }
-        continue;
-      }
-
-      const step = Math.min(travel, distance);
-      const dirX = dx / distance;
-      const dirY = dy / distance;
-      creature.lastDirectionX = dirX;
-      creature.lastDirectionY = dirY;
-      creature.x += dirX * step;
-      creature.y += dirY * step;
-      creature.distance += step;
-      travel -= step;
-
-      creature.history.push({
-        x: creature.x,
-        y: creature.y,
-        d: creature.distance
-      });
-
-      if (step >= distance - 0.5) {
-        creature.x = target.x;
-        creature.y = target.y;
-        if (creature.phase === "approach") {
-          createMogomogoRoute(creature, getLayout());
-        } else {
-          creature.routeIndex = (creature.routeIndex + 1) % creature.route.length;
-        }
-      }
-    }
-
-    const oldestNeeded = creature.distance - creature.spacing * 2 - 40;
-    while (creature.history.length > 6 && creature.history[1].d < oldestNeeded) {
-      creature.history.shift();
-    }
-
-    drawMogomogo(creature, now);
-    if (creature.segments.some(segment => segment.alive)) {
-      remainingCreatures.push(creature);
-    } else {
-      creature.segments.forEach(segment => segment.element.remove());
-    }
-  }
-
-  mogomogoCreatures = remainingCreatures;
-}
-
-function removeMogomogoCreatures() {
-  for (const creature of mogomogoCreatures) {
-    for (const segment of creature.segments) segment.element.remove();
-  }
-  mogomogoCreatures = [];
 }
 
 function playSpecialSound(frequency, duration, volume = 0.07) {
@@ -2639,57 +2378,6 @@ function checkFlameCollisions(dt, timeScale) {
   }
 
   missiles = remaining;
-
-  for (const creature of mogomogoCreatures) {
-    for (const segment of creature.segments) {
-      if (!segment.alive) continue;
-      const left = segment.x - segment.radius;
-      const right = segment.x + segment.radius;
-      const top = segment.y - segment.radius;
-      const bottom = segment.y + segment.radius;
-      const hit = flameTrails.some(flame => {
-        const x1 = g.gridLeft + (flame.x1 + 0.5) * g.cellWidth;
-        const y1 = g.gridTop + (flame.y1 + 0.5) * g.cellHeight;
-        const x2 = g.gridLeft + (flame.x2 + 0.5) * g.cellWidth;
-        const y2 = g.gridTop + (flame.y2 + 0.5) * g.cellHeight;
-        return (
-          right > Math.min(x1, x2) - 5 &&
-          left < Math.max(x1, x2) + 5 &&
-          bottom > Math.min(y1, y2) - 5 &&
-          top < Math.max(y1, y2) + 5
-        );
-      });
-
-      if (hit) {
-        segment.alive = false;
-        segment.element.remove();
-        addGauge(5);
-        awardMissileFragments("mogomogo", segment.x, segment.y);
-        createExplosion(segment.x, segment.y);
-      }
-    }
-  }
-}
-
-function getCollidingMogomogo() {
-  const g = getLayout();
-  const left = g.gridLeft + player.x * g.cellWidth + 5;
-  const right = left + g.cellWidth - 10;
-  const top = g.gridTop + player.y * g.cellHeight + 5;
-  const bottom = top + g.cellHeight - 10;
-
-  for (const creature of mogomogoCreatures) {
-    for (const segment of creature.segments) {
-      if (!segment.alive) continue;
-      const nearestX = Math.max(left, Math.min(segment.x, right));
-      const nearestY = Math.max(top, Math.min(segment.y, bottom));
-      if (
-        (segment.x - nearestX) ** 2 +
-        (segment.y - nearestY) ** 2 <= segment.radius ** 2
-      ) return segment;
-    }
-  }
-  return null;
 }
 
 function updateGaugeDisplay() {
@@ -2731,14 +2419,6 @@ function getApproachingThreat() {
   const playerRight = px + g.cellWidth / 2;
   const playerTop = py - g.cellHeight / 2;
   const playerBottom = py + g.cellHeight / 2;
-
-  const mogomogoThreat = mogomogoCreatures.some(creature =>
-    creature.segments.some(segment =>
-      segment.alive &&
-      Math.abs(segment.x - px) < g.cellWidth * 1.8 &&
-      Math.abs(segment.y - py) < g.cellHeight * 1.8
-    )
-  );
 
   const regularThreat = missiles.some(m => {
     if (m.vx === 0 && m.vy === 0) return false;
@@ -2844,7 +2524,7 @@ function getApproachingThreat() {
     special => special.phase === "flash"
   );
 
-  return regularThreat || mogomogoThreat || beamThreat;
+  return regularThreat || beamThreat;
 }
 
 
@@ -2941,20 +2621,6 @@ function updateElectromagneticWaves(now) {
       }
     }
 
-    for (const creature of mogomogoCreatures) {
-      for (const segment of creature.segments) {
-        if (!segment.alive || wave.hit.has(segment)) continue;
-        const distance = Math.hypot(segment.x - wave.x, segment.y - wave.y);
-        if (
-          distance <= radius + segment.radius &&
-          distance >= wave.previousRadius - segment.radius
-        ) {
-          wave.hit.add(segment);
-          segment.electromagneticHit = true;
-        }
-      }
-    }
-
     for (const special of specialMissiles) {
       if (wave.hit.has(special)) continue;
 
@@ -2996,6 +2662,7 @@ function updateElectromagneticWaves(now) {
   }
 
   electromagneticWaves = remainingWaves;
+
   for (const m of missiles) {
     if (m.electromagneticHit) {
       awardMissileFragments(m.type, m.x, m.y);
@@ -3007,17 +2674,6 @@ function updateElectromagneticWaves(now) {
   }
 
   missiles = remainingMissiles;
-
-  for (const creature of mogomogoCreatures) {
-    for (const segment of creature.segments) {
-      if (segment.alive && segment.electromagneticHit) {
-        segment.alive = false;
-        segment.element.remove();
-        awardMissileFragments("mogomogo", segment.x, segment.y);
-        createExplosion(segment.x, segment.y);
-      }
-    }
-  }
 
   const remainingSpecialMissiles = [];
 
@@ -3065,7 +2721,7 @@ function movePlayer(dx, dy) {
 
   const hitMissile = getCollidingMissile();
 
-  if (hitMissile || getCollidingMogomogo() || checkSpecialCollision()) {
+  if (hitMissile || checkSpecialCollision()) {
     handlePlayerHit(hitMissile);
   }
 }
@@ -3130,16 +2786,7 @@ function gameLoop(now) {
   }
 
   if (
-    selectedMode === "mogomogo" &&
-    now - lastMogomogoSpawnTime >= 4200
-  ) {
-    spawnMogomogo();
-    lastMogomogoSpawnTime = now;
-  }
-
-  if (
     selectedMode !== "special" &&
-    selectedMode !== "mogomogo" &&
     now - lastSpawnTime >= spawnInterval
   ) {
     spawnMissile();
@@ -3196,8 +2843,6 @@ function gameLoop(now) {
 
   missiles = remaining;
 
-  updateMogomogoCreatures(dt, speedFactor, now);
-
   gameElapsed += dt * (slowMotionActive ? 0.1 : 1);
   const timeScale = slowMotionActive ? 0.1 : 1;
 
@@ -3208,7 +2853,7 @@ function gameLoop(now) {
   
   const hitMissile = getCollidingMissile();
 
-  if (hitMissile || getCollidingMogomogo()) {
+  if (hitMissile) {
     handlePlayerHit(hitMissile);
     return;
   }
@@ -3231,7 +2876,6 @@ function startGame() {
   }
 
   for (const m of missiles) m.element.remove();
-  removeMogomogoCreatures();
   for (const special of specialMissiles) {
     removeSpecialMissile(special);
   }
@@ -3268,13 +2912,10 @@ lastFlamePoint = { x: player.x, y: player.y };
   gameElapsed = 0;
   lastSpawnTime = startTime;
   lastSpecialSpawnTime = startTime;
-  lastMogomogoSpawnTime = startTime;
 
   scoreElement.textContent = "0";
   timeElement.textContent = "0.0";
-  messageElement.textContent = selectedMode === "mogomogo"
-    ? "モゴモゴの動きを見極めて避けろ！"
-    : "四方からのミサイルを避けろ！";
+  messageElement.textContent = "四方からのミサイルを避けろ！";
   startButton.style.display = "none";
   updateGaugeDisplay();
 
