@@ -2925,27 +2925,118 @@ function getApproachingThreat() {
     const head = creature.segments.find(segment => segment.index === 0);
     if (!head || !head.alive) return false;
 
-    const previousPoint = sampleMogomogoPath(
-      creature,
-      creature.distance - 2
+    const target = creature.phase === "approach"
+      ? creature.approachTarget
+      : creature.route[creature.routeIndex];
+    if (!target) return false;
+
+    const dx = target.x - creature.x;
+    const dy = target.y - creature.y;
+    const segmentLength = Math.hypot(dx, dy);
+    if (segmentLength < 0.5) return false;
+
+    const dirX = dx / segmentLength;
+    const dirY = dy / segmentLength;
+    const radius = head.radius;
+
+    const gapX = Math.max(
+      0,
+      playerLeft - (creature.x + radius),
+      (creature.x - radius) - playerRight
     );
-    const moveX = head.x - previousPoint.x;
-    const moveY = head.y - previousPoint.y;
+    const gapY = Math.max(
+      0,
+      playerTop - (creature.y + radius),
+      (creature.y - radius) - playerBottom
+    );
+    if (gapX > g.cellWidth || gapY > g.cellHeight) return false;
 
-    const withinOneCell =
-      Math.abs(head.x - px) <= g.cellWidth * 1.5 &&
-      Math.abs(head.y - py) <= g.cellHeight * 1.5;
+    const targetLeft = playerLeft - radius;
+    const targetRight = playerRight + radius;
+    const targetTop = playerTop - radius;
+    const targetBottom = playerBottom + radius;
 
-    if (!withinOneCell) return false;
+    let entryX = -Infinity;
+    let exitX = Infinity;
+    let entryY = -Infinity;
+    let exitY = Infinity;
 
-    const sameRow =
-      Math.abs(head.y - py) < g.cellHeight * 0.5 &&
-      (px - head.x) * moveX > 0;
-    const sameColumn =
-      Math.abs(head.x - px) < g.cellWidth * 0.5 &&
-      (py - head.y) * moveY > 0;
+    if (dirX > 0) {
+      entryX = (targetLeft - creature.x) / dirX;
+      exitX = (targetRight - creature.x) / dirX;
+    } else if (dirX < 0) {
+      entryX = (targetRight - creature.x) / dirX;
+      exitX = (targetLeft - creature.x) / dirX;
+    } else if (creature.x < targetLeft || creature.x > targetRight) {
+      return false;
+    }
 
-    return sameRow || sameColumn;
+    if (dirY > 0) {
+      entryY = (targetTop - creature.y) / dirY;
+      exitY = (targetBottom - creature.y) / dirY;
+    } else if (dirY < 0) {
+      entryY = (targetBottom - creature.y) / dirY;
+      exitY = (targetTop - creature.y) / dirY;
+    } else if (creature.y < targetTop || creature.y > targetBottom) {
+      return false;
+    }
+
+    const entryDistance = Math.max(entryX, entryY);
+    const exitDistance = Math.min(exitX, exitY);
+
+    if (
+      exitDistance < Math.max(entryDistance, 0) ||
+      entryDistance > segmentLength
+    ) return false;
+
+    for (const flame of flameTrails) {
+      const x1 = g.gridLeft + (flame.x1 + 0.5) * g.cellWidth;
+      const y1 = g.gridTop + (flame.y1 + 0.5) * g.cellHeight;
+      const x2 = g.gridLeft + (flame.x2 + 0.5) * g.cellWidth;
+      const y2 = g.gridTop + (flame.y2 + 0.5) * g.cellHeight;
+
+      const flameLeft = Math.min(x1, x2) - 5 - radius;
+      const flameRight = Math.max(x1, x2) + 5 + radius;
+      const flameTop = Math.min(y1, y2) - 5 - radius;
+      const flameBottom = Math.max(y1, y2) + 5 + radius;
+
+      let flameEntryX = -Infinity;
+      let flameExitX = Infinity;
+      let flameEntryY = -Infinity;
+      let flameExitY = Infinity;
+
+      if (dirX > 0) {
+        flameEntryX = (flameLeft - creature.x) / dirX;
+        flameExitX = (flameRight - creature.x) / dirX;
+      } else if (dirX < 0) {
+        flameEntryX = (flameRight - creature.x) / dirX;
+        flameExitX = (flameLeft - creature.x) / dirX;
+      } else if (creature.x < flameLeft || creature.x > flameRight) {
+        continue;
+      }
+
+      if (dirY > 0) {
+        flameEntryY = (flameTop - creature.y) / dirY;
+        flameExitY = (flameBottom - creature.y) / dirY;
+      } else if (dirY < 0) {
+        flameEntryY = (flameBottom - creature.y) / dirY;
+        flameExitY = (flameTop - creature.y) / dirY;
+      } else if (creature.y < flameTop || creature.y > flameBottom) {
+        continue;
+      }
+
+      const flameEntryDistance = Math.max(flameEntryX, flameEntryY);
+      const flameExitDistance = Math.min(flameExitX, flameExitY);
+
+      if (
+        flameExitDistance >= Math.max(flameEntryDistance, 0) &&
+        flameEntryDistance < entryDistance
+      ) {
+        return false;
+      }
+    }
+
+    return true;
   });
 
   const regularThreat = missiles.some(m => {
