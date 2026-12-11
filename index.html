@@ -1769,8 +1769,7 @@ function createFragmentBurst(x, y) {
     x,
     y,
     start: performance.now(),
-    particles,
-    smoke
+    particles
   });
 
   requestEffectFrame();
@@ -2698,7 +2697,8 @@ function createExplosion(x, y) {
     x,
     y,
     start: performance.now(),
-    particles
+    particles,
+    smoke
   });
 
   requestEffectFrame();
