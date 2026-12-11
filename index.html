@@ -2932,6 +2932,12 @@ function getApproachingThreat() {
     const moveX = head.x - previousPoint.x;
     const moveY = head.y - previousPoint.y;
 
+    const withinOneCell =
+      Math.abs(head.x - px) <= g.cellWidth * 1.5 &&
+      Math.abs(head.y - py) <= g.cellHeight * 1.5;
+
+    if (!withinOneCell) return false;
+
     const sameRow =
       Math.abs(head.y - py) < g.cellHeight * 0.5 &&
       (px - head.x) * moveX > 0;
