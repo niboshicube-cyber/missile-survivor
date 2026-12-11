@@ -1563,8 +1563,8 @@ function drawFragmentEffect(context, effect, now) {
     const px = effect.x + Math.cos(particle.angle) * travelDistance;
     const py = effect.y + Math.sin(particle.angle) * travelDistance;
     const scale = progress < 0.08
-      ? 0.85 + 0.75 * (progress / 0.08)
-      : 1.6 - 0.55 * ((progress - 0.08) / 0.92);
+      ? 1.1 + 0.9 * (progress / 0.08)
+      : 2.0 - 0.7 * ((progress - 0.08) / 0.92);
     const opacity = progress < 0.08
       ? progress / 0.08
       : progress < 0.78
