@@ -1129,86 +1129,36 @@ html.game-running .game {
   78%{opacity:1}
   100%{transform:translate(var(--dx),var(--dy)) scale(.8);opacity:0}
 }
-#fragmentResult{
-  position:fixed;
-  inset:0;
-  z-index:12000;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:rgba(5,10,22,.88);
-  backdrop-filter:blur(7px);
-}
-#fragmentResult.open{display:flex}
-#fragmentResultCard{
-  width:min(100%,370px);
-  padding:25px 22px 22px;
-  border:1px solid rgba(164,205,255,.35);
-  border-radius:18px;
-  background:linear-gradient(155deg,#1c2b45,#111a2b 72%);
-  box-shadow:0 18px 60px #000b,0 0 28px rgba(133,184,255,.12);
-  text-align:center;
-}
-#fragmentResultTitle{
-  margin:0;
-  color:#eaf3ff;
-  font-size:19px;
-  letter-spacing:2px;
-}
-#fragmentArtwork{
-  position:relative;
-  width:190px;
-  height:145px;
-  margin:15px auto 7px;
-  overflow:hidden;
-  background:radial-gradient(ellipse,rgba(116,159,226,.16),transparent 68%);
-}
-.fragment-art-piece{
+#fragmentNotice{
   position:absolute;
-  left:var(--x);
-  top:var(--y);
-  width:var(--size);
-  height:var(--size);
-  border-radius:2px;
-  transform:rotate(var(--rot));
-  background:var(--color);
-  box-shadow:0 0 7px var(--color),0 0 17px var(--glow);
-  animation:fragment-twinkle 1.8s ease-in-out infinite alternate;
-  animation-delay:var(--delay);
-}
-@keyframes fragment-twinkle{
-  from{opacity:.55;filter:brightness(.85);transform:rotate(var(--rot)) scale(.8)}
-  to{opacity:1;filter:brightness(1.5);transform:rotate(var(--rot)) scale(1.15)}
-}
-#fragmentGain{
-  margin:2px 0 0;
+  left:50%;
+  top:50%;
+  z-index:30;
+  width:max-content;
+  max-width:90%;
+  padding:12px 18px;
+  border:1px solid rgba(164,205,255,.45);
+  border-radius:12px;
+  background:rgba(13,25,43,.9);
   color:#f3f7ff;
-  font-size:31px;
+  font-size:clamp(15px,4.2vw,20px);
   font-weight:900;
-  letter-spacing:1px;
-  text-shadow:0 0 15px rgba(175,211,255,.45);
+  letter-spacing:.5px;
+  text-align:center;
+  text-shadow:0 0 12px rgba(175,211,255,.55);
+  box-shadow:0 8px 28px #0008;
+  opacity:0;
+  visibility:hidden;
+  transform:translate(-50%,-40%) scale(.92);
+  transition:opacity .25s ease,transform .25s ease,visibility .25s;
+  pointer-events:none;
 }
-#fragmentGain small{
-  font-size:15px;
-  font-weight:700;
-  color:#cbdcf4;
+#fragmentNotice.show{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,-50%) scale(1);
 }
-#fragmentTotal{
-  margin:10px 0 19px;
-  color:#aebfd8;
-  font-size:13px;
-}
-#fragmentResultClose{
-  width:100%;
-  padding:12px;
-  border:1px solid #78b8e8;
-  border-radius:9px;
-  background:linear-gradient(90deg,#286b9e,#397fb0);
-  color:white;
-  font-size:15px;
-  font-weight:800;
-}
+
 
 </style>
 </head>
@@ -1254,6 +1204,7 @@ html.game-running .game {
     <canvas id="starfield" aria-hidden="true"></canvas>
     <div id="grid"></div>
     <div id="player"></div>
+    <div id="fragmentNotice" aria-live="polite"></div>
   </div>
 
     <div class="action-panel">
@@ -1323,15 +1274,6 @@ html.game-running .game {
 
 
 
-<div id="fragmentResult" role="dialog" aria-modal="true" aria-labelledby="fragmentResultTitle">
-  <div id="fragmentResultCard">
-    <h2 id="fragmentResultTitle">SPACE FRAGMENTS</h2>
-    <div id="fragmentArtwork" aria-hidden="true"></div>
-    <div id="fragmentGain">✦ × 0 <small>獲得！</small></div>
-    <div id="fragmentTotal">累計 0 個</div>
-    <button id="fragmentResultClose" type="button">閉じる</button>
-  </div>
-</div>
 
 <div id="registrationOverlay" role="dialog" aria-modal="true" aria-labelledby="registrationTitle">
   <div id="registrationCard">
@@ -1892,10 +1834,8 @@ let slowMotionActive = false;
 let slowMotionBlocked = false;
 let runFragments = 0;
 const FRAGMENTS_STORAGE_KEY = "missileSurvivorSpaceFragments";
-const fragmentResult = document.getElementById("fragmentResult");
-const fragmentGain = document.getElementById("fragmentGain");
-const fragmentTotal = document.getElementById("fragmentTotal");
-const fragmentArtwork = document.getElementById("fragmentArtwork");
+const fragmentNotice = document.getElementById("fragmentNotice");
+let fragmentNoticeTimer = null;
 
 function readTotalFragments() {
   try {
@@ -1936,42 +1876,11 @@ function awardMissileFragments(type, x, y) {
   createFragmentBurst(x, y);
 }
 
-function renderFragmentArtwork() {
-  const colors = [
-    ["#ffffff", "#d9efff"], ["#c9edff", "#8dcfff"], ["#d9caff", "#b8a2ff"]
-  ];
-  const pieces = [
-    [50,47,8],[39,55,5],[60,58,6],[46,34,4],[66,39,4],[31,42,4],
-    [56,70,5],[37,72,3],[72,55,3],[25,59,3],[47,18,3],[80,31,3],
-    [18,32,2],[68,78,3],[30,80,2],[57,27,3],[42,62,3],[76,68,2]
-  ];
-  fragmentArtwork.replaceChildren();
-  pieces.forEach((piece, index) => {
-    const dot = document.createElement("span");
-    const palette = colors[index % colors.length];
-    dot.className = "fragment-art-piece";
-    dot.style.setProperty("--x", piece[0] + "%");
-    dot.style.setProperty("--y", piece[1] + "%");
-    dot.style.setProperty("--size", piece[2] + "px");
-    dot.style.setProperty("--rot", (index * 37 % 90) + "deg");
-    dot.style.setProperty("--color", palette[0]);
-    dot.style.setProperty("--glow", palette[1]);
-    dot.style.setProperty("--delay", (index * 75) + "ms");
-    fragmentArtwork.appendChild(dot);
-  });
+function showFragmentNotice() {
+  fragmentNotice.textContent =
+    "✦ × " + runFragments.toLocaleString() + " 宇宙のカケラ獲得！";
+  fragmentNotice.classList.add("show");
 }
-
-function showFragmentResult() {
-  const total = readTotalFragments();
-  fragmentGain.innerHTML = "✦ × " + runFragments.toLocaleString() + " <small>獲得！</small>";
-  fragmentTotal.textContent = "累計 " + total.toLocaleString() + " 個";
-  renderFragmentArtwork();
-  fragmentResult.classList.add("open");
-}
-
-document.getElementById("fragmentResultClose").addEventListener("click", () => {
-  fragmentResult.classList.remove("open");
-});
 
 function playExplosionSound() {
   try {
@@ -3673,7 +3582,11 @@ function gameLoop(now) {
 }
 
 function startGame() {
-  fragmentResult.classList.remove("open");
+  fragmentNotice.classList.remove("show");
+  if (fragmentNoticeTimer !== null) {
+    clearTimeout(fragmentNoticeTimer);
+    fragmentNoticeTimer = null;
+  }
   runFragments = 0;
   if (animationId !== null) {
     cancelAnimationFrame(animationId);
@@ -3763,7 +3676,10 @@ function endGame() {
 
   startButton.style.display = "block";
   updateGaugeDisplay();
-  showFragmentResult();
+  fragmentNoticeTimer = setTimeout(() => {
+    showFragmentNotice();
+    fragmentNoticeTimer = null;
+  }, 900);
   submitOnlineScore();
 }
 
