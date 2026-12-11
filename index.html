@@ -1522,8 +1522,7 @@ async function loadOnlineRanking() {
     });
 
     rankingList.appendChild(fragment);
-    rankingStatus.textContent =
-      selectedMode.toUpperCase() + " モード TOP 10";
+    rankingStatus.textContent = "";
   } catch (error) {
     rankingStatus.textContent =
       "ランキングを取得できませんでした。SQL設定や接続を確認してください。";
