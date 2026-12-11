@@ -1576,9 +1576,7 @@ function drawFragmentEffect(context, effect, now) {
     context.fillStyle = particle.color;
     context.shadowColor = particle.color;
     context.shadowBlur = 7;
-    context.beginPath();
-    context.arc(px, py, scale, 0, Math.PI * 2);
-    context.fill();
+    context.fillRect(px - scale, py - scale, scale * 2, scale * 2);
     context.restore();
   });
 }
