@@ -440,6 +440,43 @@ body.slow-motion .flame-trail {
 }
 
 
+#bottomNav {
+  display:flex;
+  align-items:center;
+  justify-content:space-evenly;
+  width:100%;
+  max-width:360px;
+  margin:18px auto 8px;
+  padding:8px 0;
+}
+#bottomNav button {
+  display:flex;
+  flex:1;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:6px;
+  border:0;
+  background:transparent;
+  color:#95a7c4;
+  cursor:pointer;
+}
+#bottomNav button svg {
+  display:block;
+  width:27px;
+  height:27px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#bottomNav button.active { color:#ff9f43; }
+.game.lab-active > :not(#bottomNav):not(#onlineRanking) {
+  display:none !important;
+}
+.game.lab-active #bottomNav { margin-top:18px; }
+
 @media (max-width: 380px) {
   .top-controls { gap: 5px; }
   .mode-icon-wrap { flex: 0 0 auto; width: max-content; min-width: 0; }
@@ -1258,6 +1295,20 @@ html.game-running .game {
     <button data-dir="down">↓</button>
     <button data-dir="right">→</button>
   </div>
+
+  <nav id="bottomNav" aria-label="メインメニュー">
+    <button id="homeTab" class="active" type="button" aria-label="ホーム" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>
+      </svg>
+    </button>
+    <button id="labTab" type="button" aria-label="ラボ">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 3h6M10 3v6l-5.5 9.2A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.8L14 9V3"/>
+        <path d="M7.5 16h9"/>
+      </svg>
+    </button>
+  </nav>
 
     <section id="onlineRanking" role="dialog" aria-modal="true" aria-labelledby="rankingTitle">
     <div class="ranking-card">
@@ -3751,6 +3802,24 @@ function endGame() {
   }, 900);
   submitOnlineScore();
 }
+
+const homeTab = document.getElementById("homeTab");
+const labTab = document.getElementById("labTab");
+function setMainTab(tab) {
+  const isLab = tab === "lab";
+  document.querySelector(".game").classList.toggle("lab-active", isLab);
+  homeTab.classList.toggle("active", !isLab);
+  labTab.classList.toggle("active", isLab);
+  if (isLab) {
+    homeTab.removeAttribute("aria-current");
+    labTab.setAttribute("aria-current", "page");
+  } else {
+    labTab.removeAttribute("aria-current");
+    homeTab.setAttribute("aria-current", "page");
+  }
+}
+homeTab.addEventListener("click", () => setMainTab("home"));
+labTab.addEventListener("click", () => setMainTab("lab"));
 
 const directions = {
   up: [0, -1],
