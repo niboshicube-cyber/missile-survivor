@@ -2984,10 +2984,12 @@ function drawExplosiveBlastEffect(context, effect, now) {
 
   const coreFade = Math.max(0, 1 - progress * 1.25);
   context.save();
-  context.globalAlpha = coreFade * 0.2;
+  context.globalAlpha = coreFade * 0.95;
   const core = context.createRadialGradient(effect.x, effect.y, 0, effect.x, effect.y, effect.radius);
-  core.addColorStop(0, "rgba(100,25,30,.42)");
-  core.addColorStop(.55, "rgba(65,25,30,.3)");
+  core.addColorStop(0, "rgba(24,12,19,.98)");
+  core.addColorStop(.28, "rgba(112,22,32,.94)");
+  core.addColorStop(.62, "rgba(58,17,26,.82)");
+  core.addColorStop(.86, "rgba(25,18,25,.48)");
   core.addColorStop(1, "rgba(18,16,22,0)");
   context.fillStyle = core;
   context.beginPath();
