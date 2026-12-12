@@ -1312,7 +1312,7 @@ html.game-running .game {
   </div>
 
   <section id="labScreen" aria-label="ラボ"><div class="lab-hero"><div class="lab-orbit"></div><div class="lab-orbit lab-orbit-two"></div><div class="lab-hero-kicker">MISSILE SURVIVOR / RESEARCH DIVISION</div><div class="lab-hero-icon">✦</div><h2>ミサイル開発</h2><p>宇宙のカケラを集めて、新たなミサイルの組み合わせを開発しよう。</p><div class="lab-fragment-counter"><span>✧</span><strong id="labFragmentCount">0</strong><small>SPACE FRAGMENTS</small></div></div>
-  <div class="lab-development-card"><div class="lab-card-topline"><span>PROJECT : RANDOM MIX</span><span class="lab-live-dot">● READY</span></div><h3>ランダムモード開発</h3><p class="lab-card-description">5種類のミサイルからランダムに選ばれた組み合わせを、新しいモードとして解放する。</p><div class="lab-probabilities"><div><strong>2種類</strong><span>STANDARD</span><b>高確率</b></div><div><strong>3種類</strong><span>ADVANCED</span><b>低確率</b></div><div><strong>4種類</strong><span>RARE</span><b>レア</b></div><div><strong>5種類</strong><span>ULTRA</span><b>超レア</b></div></div><div class="lab-cost-row"><span>開発コスト</span><strong>✦ 10</strong></div><button id="labDevelopButton" type="button"><span>✧</span> 開発を開始する <small>10 FRAGMENTS</small></button><div id="labDevelopStatus" aria-live="polite">開発したモードは、ホーム画面のモード選択に追加されます。</div></div>
+  <div class="lab-development-card"><div class="lab-card-topline"><span>PROJECT : RANDOM MIX</span><span class="lab-live-dot">● READY</span></div><h3>ランダムモード開発</h3><p class="lab-card-description">5種類のミサイルからランダムに選ばれた組み合わせを、新しいモードとして解放する。</p><div class="lab-probabilities"><div><strong>2種類</strong><span>STANDARD</span><b>高確率</b></div><div><strong>3種類</strong><span>ADVANCED</span><b>低確率</b></div><div><strong>4種類</strong><span>RARE</span><b>レア</b></div><div><strong>5種類</strong><span>ULTRA</span><b>超レア</b></div></div><div class="lab-cost-row"><span>開発コスト</span><strong id="labDevelopmentCost">✦ 10</strong></div><button id="labDevelopButton" type="button"><span>✧</span> 開発を開始する <small id="labDevelopCostLabel">10 FRAGMENTS</small></button><div id="labDevelopStatus" aria-live="polite">開発したモードは、ホーム画面のモード選択に追加されます。</div></div>
   <div class="lab-unlocked-section"><div class="lab-section-heading"><h3>開発済みモード</h3><span id="labUnlockedCount">0 UNLOCKED</span></div><div id="labUnlockedList" class="lab-unlocked-list"><div class="lab-empty-state">まだ開発されたモードはありません。<br>最初の組み合わせを生み出そう。</div></div><button id="labTestResetButton" type="button">テスト用：モードを初期状態にリセット</button></div></section>
 
   <nav id="bottomNav" aria-label="メインメニュー">
@@ -1829,18 +1829,13 @@ for (let i = 0; i < SIZE * SIZE; i++) {
   grid.appendChild(cell);
 }
 
-let selectedMode = "all";
+let selectedMode = "normal";
 
 const modeMenu = document.getElementById("modeMenu");
 const modeCurrent = document.getElementById("modeCurrent");
 
 const modeOptions = [
-  { value: "all", label: "ALL" },
-  { value: "normal", label: "NORMAL" },
-  { value: "fast", label: "FAST" },
-  { value: "big", label: "BIG" },
-  { value: "special", label: "BEAM" },
-  { value: "mogomogo", label: "モゴモゴ" }
+  { value: "normal", label: "NORMAL" }
 ];
 
 const modeIllustrations = {
@@ -1858,16 +1853,20 @@ const modeTrigger = document.getElementById("modeTrigger");
 const modeOptionsList = document.getElementById("modeOptionsList");
 
 const CUSTOM_MODES_STORAGE_KEY="missileSurvivorDevelopedModes";
+const UNLOCKED_TYPES_STORAGE_KEY="missileSurvivorUnlockedMissileTypes";
 const TEST_MODE_RESET_KEY="missileSurvivorTestModeReset";
 const BASE_MISSILE_TYPES=["normal","fast","big","special","mogomogo"];
 function readCustomModes(){try{const v=JSON.parse(localStorage.getItem(CUSTOM_MODES_STORAGE_KEY)||"[]");return Array.isArray(v)?v.filter(m=>m&&typeof m.id==="string"&&Array.isArray(m.types)&&m.types.length>=2&&m.types.every(t=>BASE_MISSILE_TYPES.includes(t))):[]}catch{return[]}}
 const customModes=readCustomModes();
+let savedUnlockedTypes=null;
+try{savedUnlockedTypes=JSON.parse(localStorage.getItem(UNLOCKED_TYPES_STORAGE_KEY)||"null")}catch{}
+const unlockedMissileTypes=Array.isArray(savedUnlockedTypes)?[...new Set(["normal",...savedUnlockedTypes.filter(t=>BASE_MISSILE_TYPES.includes(t))])]:customModes.length?[...new Set(["normal",...customModes.flatMap(m=>m.types)])]:["normal"];
 if(localStorage.getItem(TEST_MODE_RESET_KEY)==="1"){
  customModes.length=0;
- modeOptions.splice(0,modeOptions.length,{value:"normal",label:"NORMAL"});
- selectedMode="normal";
- try{localStorage.removeItem(CUSTOM_MODES_STORAGE_KEY)}catch{}
+ unlockedMissileTypes.splice(0,unlockedMissileTypes.length,"normal");
+ try{localStorage.removeItem(CUSTOM_MODES_STORAGE_KEY);localStorage.removeItem(TEST_MODE_RESET_KEY);localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes))}catch{}
 }
+for(const type of unlockedMissileTypes){if(type!=="normal")modeOptions.push({value:type,label:type.toUpperCase()})}
 function getModeTypes(value){if(value==="all")return["normal","fast","big","special"];const m=customModes.find(x=>x.id===value);return m?m.types.slice():[value]}
 for(const m of customModes)modeOptions.push({value:m.id,label:"MIX "+m.types.length});
 
@@ -3802,19 +3801,28 @@ function endGame() {
 }
 
 const homeTab = document.getElementById("homeTab");
-const labFragmentCount=document.getElementById("labFragmentCount"),labDevelopButton=document.getElementById("labDevelopButton"),labDevelopStatus=document.getElementById("labDevelopStatus"),labUnlockedCount=document.getElementById("labUnlockedCount"),labUnlockedList=document.getElementById("labUnlockedList"),labTestResetButton=document.getElementById("labTestResetButton");
+const labFragmentCount=document.getElementById("labFragmentCount"),labDevelopButton=document.getElementById("labDevelopButton"),labDevelopStatus=document.getElementById("labDevelopStatus"),labUnlockedCount=document.getElementById("labUnlockedCount"),labUnlockedList=document.getElementById("labUnlockedList"),labTestResetButton=document.getElementById("labTestResetButton"),labDevelopmentCost=document.getElementById("labDevelopmentCost"),labDevelopCostLabel=document.getElementById("labDevelopCostLabel");
 const DEVELOPMENT_COST=10;
+function getDevelopmentCost(){return unlockedMissileTypes.length===1?25:DEVELOPMENT_COST}
 function renderLabScreen(){
- const fragments=readTotalFragments();labFragmentCount.textContent=fragments.toLocaleString();labDevelopButton.disabled=fragments<DEVELOPMENT_COST;labUnlockedCount.textContent=customModes.length+" UNLOCKED";labUnlockedList.replaceChildren();
- if(!customModes.length){const empty=document.createElement("div");empty.className="lab-empty-state";empty.innerHTML="まだ開発されたモードはありません。<br>最初の組み合わせを生み出そう。";labUnlockedList.appendChild(empty);return}
- for(const mode of customModes){const card=document.createElement("div");card.className="lab-unlocked-card";card.appendChild(createModeIconWrap(mode.types));const info=document.createElement("div");info.className="lab-mode-info";const title=document.createElement("strong");const names={normal:"普通",fast:"高速",big:"大型",special:"ビーム",mogomogo:"モゴモゴ"};title.textContent="MIX "+mode.types.length+" / "+mode.types.map(t=>names[t]).join(" + ");const detail=document.createElement("small");detail.textContent=mode.types.length===5?"ULTRA RARE":mode.types.length===4?"RARE":mode.types.length===3?"ADVANCED":"STANDARD MIX";info.append(title,detail);card.appendChild(info);labUnlockedList.appendChild(card)}
+ const fragments=readTotalFragments(),cost=getDevelopmentCost();labFragmentCount.textContent=fragments.toLocaleString();labDevelopmentCost.textContent="✦ "+cost;labDevelopCostLabel.textContent=cost+" FRAGMENTS";labDevelopButton.disabled=fragments<cost;labUnlockedCount.textContent=(unlockedMissileTypes.length-1+customModes.length)+" UNLOCKED";labUnlockedList.replaceChildren();
+ const names={normal:"普通",fast:"高速",big:"大型",special:"ビーム",mogomogo:"モゴモゴ"};
+ for(const type of unlockedMissileTypes){if(type==="normal")continue;const card=document.createElement("div");card.className="lab-unlocked-card";card.appendChild(createModeIconWrap([type]));const info=document.createElement("div");info.className="lab-mode-info";const title=document.createElement("strong");title.textContent=names[type]+"ミサイル";const detail=document.createElement("small");detail.textContent="SINGLE MISSILE MODE";info.append(title,detail);card.appendChild(info);labUnlockedList.appendChild(card)}
+ for(const mode of customModes){const card=document.createElement("div");card.className="lab-unlocked-card";card.appendChild(createModeIconWrap(mode.types));const info=document.createElement("div");info.className="lab-mode-info";const title=document.createElement("strong");title.textContent="MIX "+mode.types.length+" / "+mode.types.map(t=>names[t]).join(" + ");const detail=document.createElement("small");detail.textContent=mode.types.length===5?"ULTRA RARE":mode.types.length===4?"RARE":mode.types.length===3?"ADVANCED":"STANDARD MIX";info.append(title,detail);card.appendChild(info);labUnlockedList.appendChild(card)}
+ if(!unlockedMissileTypes.length&&!customModes.length){const empty=document.createElement("div");empty.className="lab-empty-state";empty.innerHTML="まだ開発されたモードはありません。<br>最初の組み合わせを生み出そう。";labUnlockedList.appendChild(empty)}
 }
 function developRandomMode(){
- const fragments=readTotalFragments();if(fragments<DEVELOPMENT_COST){labDevelopStatus.textContent="宇宙のカケラが足りません。あと "+(DEVELOPMENT_COST-fragments)+" 個必要です。";return}
+ const cost=getDevelopmentCost(),fragments=readTotalFragments();if(fragments<cost){labDevelopStatus.textContent="宇宙のカケラが足りません。あと "+(cost-fragments)+" 個必要です。";return}
+ if(unlockedMissileTypes.length===1){
+  saveTotalFragments(fragments-cost);unlockedMissileTypes.push("fast");
+  modeOptions.push({value:"fast",label:"FAST"});
+  try{localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes));localStorage.removeItem(TEST_MODE_RESET_KEY)}catch{}
+  renderModeIllustrations();renderLabScreen();labDevelopStatus.textContent="開発成功！高速ミサイル単一モードが解放された！";labDevelopStatus.style.color="#9fe8c2";return;
+ }
  const roll=Math.random(),count=roll<.68?2:roll<.93?3:roll<.99?4:5,shuffled=BASE_MISSILE_TYPES.slice();
  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
  const mode={id:"mix_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),types:shuffled.slice(0,count)};
- saveTotalFragments(fragments-DEVELOPMENT_COST);customModes.push(mode);modeOptions.push({value:mode.id,label:"MIX "+count});try{localStorage.setItem(CUSTOM_MODES_STORAGE_KEY,JSON.stringify(customModes))}catch{}
+ saveTotalFragments(fragments-cost);customModes.push(mode);modeOptions.push({value:mode.id,label:"MIX "+count});try{localStorage.setItem(CUSTOM_MODES_STORAGE_KEY,JSON.stringify(customModes));localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes))}catch{}
  renderModeIllustrations();renderLabScreen();const rarity=count===5?"超レア！":count===4?"レア！":count===3?"上級モード！":"新モード！";labDevelopStatus.textContent=rarity+"「MIX "+count+"」が完成！ホームのモード選択に追加されたよ。";labDevelopStatus.style.color=count>=4?"#ffe18a":"#9fe8c2";
 }
 labDevelopButton.addEventListener("click",developRandomMode);
@@ -3822,9 +3830,10 @@ function resetModesForTesting(){
  if(running)return;
  if(!confirm("開発したモードと通常モード以外の選択肢をすべて消去し、普通のミサイル単一モードだけにします。よろしいですか？"))return;
  customModes.length=0;
+ unlockedMissileTypes.splice(0,unlockedMissileTypes.length,"normal");
  modeOptions.splice(0,modeOptions.length,{value:"normal",label:"NORMAL"});
  selectedMode="normal";
- try{localStorage.setItem(TEST_MODE_RESET_KEY,"1");localStorage.removeItem(CUSTOM_MODES_STORAGE_KEY)}catch{}
+ try{localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes));localStorage.removeItem(TEST_MODE_RESET_KEY);localStorage.removeItem(CUSTOM_MODES_STORAGE_KEY)}catch{}
  closeModeMenu();
  renderModeIllustrations();
  best=readBest();bestElement.textContent=best;
