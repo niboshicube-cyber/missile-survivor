@@ -1311,9 +1311,9 @@ html.game-running .game {
     <button data-dir="right">→</button>
   </div>
 
-  <section id="labScreen" aria-label="ラボ"><div class="lab-hero"><div class="lab-orbit"></div><div class="lab-orbit lab-orbit-two"></div><div class="lab-hero-kicker">MISSILE SURVIVOR / RESEARCH DIVISION</div><div class="lab-hero-icon">✦</div><h2>ミサイル開発</h2><p>宇宙のカケラを集めて、新たなミサイルの組み合わせを開発しよう。</p><div class="lab-fragment-counter"><span>✧</span><strong id="labFragmentCount">0</strong><small>SPACE FRAGMENTS</small></div></div>
-  <div class="lab-development-card"><div class="lab-card-topline"><span>PROJECT : RANDOM MIX</span><span class="lab-live-dot">● READY</span></div><h3>ランダムモード開発</h3><p class="lab-card-description">5種類のミサイルからランダムに選ばれた組み合わせを、新しいモードとして解放する。</p><div class="lab-probabilities"><div><strong>2種類</strong><span>STANDARD</span><b>高確率</b></div><div><strong>3種類</strong><span>ADVANCED</span><b>低確率</b></div><div><strong>4種類</strong><span>RARE</span><b>レア</b></div><div><strong>5種類</strong><span>ULTRA</span><b>超レア</b></div></div><div class="lab-cost-row"><span>開発コスト</span><strong id="labDevelopmentCost">✦ 10</strong></div><button id="labDevelopButton" type="button"><span>✧</span> 開発を開始する <small id="labDevelopCostLabel">10 FRAGMENTS</small></button><div id="labDevelopStatus" aria-live="polite">開発したモードは、ホーム画面のモード選択に追加されます。</div></div>
-  <div class="lab-unlocked-section"><div class="lab-section-heading"><h3>開発済みモード</h3><span id="labUnlockedCount">0 UNLOCKED</span></div><div id="labUnlockedList" class="lab-unlocked-list"><div class="lab-empty-state">まだ開発されたモードはありません。<br>最初の組み合わせを生み出そう。</div></div><button id="labTestResetButton" type="button">テスト用：モードを初期状態にリセット</button></div></section>
+  <section id="labScreen" aria-label="ラボ"><div class="lab-hero"><div class="lab-orbit"></div><div class="lab-orbit lab-orbit-two"></div><div class="lab-hero-icon">✦</div><div class="lab-fragment-counter"><span>✧</span><strong id="labFragmentCount">0</strong></div></div>
+  <div class="lab-development-card"><div class="lab-cost-row"><span>コスト</span><strong id="labDevelopmentCost">✦ 10</strong></div><button id="labDevelopButton" type="button"><span>✧</span> 開発 <small id="labDevelopCostLabel">10</small></button><div id="labDevelopStatus" aria-live="polite"></div></div>
+  <div class="lab-unlocked-section"><div class="lab-section-heading"><h3>開発済みモード</h3><span id="labUnlockedCount">0</span></div><div id="labUnlockedList" class="lab-unlocked-list"><div class="lab-empty-state">まだありません</div></div><button id="labTestResetButton" type="button">テスト用：モードを初期状態にリセット</button></div></section>
 
   <nav id="bottomNav" aria-label="メインメニュー">
     <button id="homeTab" class="active" type="button" aria-label="ホーム" aria-current="page">
@@ -1339,9 +1339,7 @@ html.game-running .game {
       </div>
       <div id="rankingStatus">ランキングを読み込み中...</div>
       <ol id="rankingList"></ol>
-      <button id="refreshRanking" type="button" style="width:100%">
-        ランキング更新
-      </button>
+      <button id="refreshRanking" type="button" style="width:100%">更新</button>
     </div>
   </section>
 </main>
@@ -1353,9 +1351,9 @@ html.game-running .game {
 <div id="registrationOverlay" role="dialog" aria-modal="true" aria-labelledby="registrationTitle">
   <div id="registrationCard">
     <h2 id="registrationTitle">プレイヤー名を登録</h2>
-    <p>オンラインランキングで使用する名前を登録してください。登録後は変更できません。</p>
-    <input id="registrationName" type="text" maxlength="16" placeholder="プレイヤー名（1〜16文字）" autocomplete="nickname">
-    <button id="registerNameButton" type="button">この名前で登録する</button>
+    <p>※登録後は変更できません</p>
+    <input id="registrationName" type="text" maxlength="16" placeholder="名前（1〜16文字）" autocomplete="nickname">
+    <button id="registerNameButton" type="button">登録</button>
     <div id="registrationStatus" aria-live="polite"></div>
   </div>
 </div>
@@ -1363,7 +1361,7 @@ html.game-running .game {
 <div id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div id="settingsCard">
     <div id="settingsHeading"><h2 id="settingsTitle">設定</h2><button id="settingsClose" type="button" aria-label="閉じる">×</button></div>
-    <label id="soundVolumeLabel" for="soundVolume"><span>SE（効果音）の音量</span><span id="soundVolumeValue">70%</span></label>
+    <label id="soundVolumeLabel" for="soundVolume"><span>SE音量</span><span id="soundVolumeValue">70%</span></label>
     <input id="soundVolume" type="range" min="0" max="100" step="1" value="70">
     <button id="settingsTutorial" class="settings-action" type="button">遊び方</button>
     <div class="settings-links">
