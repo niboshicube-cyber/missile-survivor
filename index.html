@@ -1860,7 +1860,8 @@ const modeCurrent = document.getElementById("modeCurrent");
 
 const modeOptions = [
   { value: "normal", label: "NORMAL" },
-  { value: "explosive", label: "BLAST TEST" }
+  { value: "explosive", label: "BLAST TEST" },
+  { value: "explosiveMix", label: "BLAST MIX" }
 ];
 
 const modeIllustrations = {
@@ -1895,7 +1896,7 @@ if(localStorage.getItem(TEST_MODE_RESET_KEY)==="1"){
  try{localStorage.removeItem(CUSTOM_MODES_STORAGE_KEY);localStorage.removeItem(TEST_MODE_RESET_KEY);localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes))}catch{}
 }
 for(const type of unlockedMissileTypes){if(type!=="normal")modeOptions.push({value:type,label:type.toUpperCase()})}
-function getModeTypes(value){if(value==="all")return["normal","fast","big","special"];const m=customModes.find(x=>x.id===value);return m?m.types.slice():[value]}
+function getModeTypes(value){if(value==="all")return["normal","fast","big","special"];if(value==="explosiveMix")return["normal","explosive"];const m=customModes.find(x=>x.id===value);return m?m.types.slice():[value]}
 for(const m of customModes)modeOptions.push({value:m.id,label:"MIX "+m.types.length});
 
 function createModeIconWrap(values) {
@@ -2273,9 +2274,11 @@ function spawnMissile() {
   const lane = Math.floor(Math.random() * SIZE);
 
   const roll = Math.random();
-  const availableTypes = getModeTypes(selectedMode).filter(type => ["normal","fast","big"].includes(type));
+  const availableTypes = getModeTypes(selectedMode).filter(type => ["normal","fast","big","explosive"].includes(type));
   let type = selectedMode === "all" ? (roll<3/4?"normal":roll<11/12?"fast":"big") : selectedMode;
-  if(customModes.some(mode=>mode.id===selectedMode)){
+  if (selectedMode === "explosiveMix") {
+    type = Math.random() < 0.75 ? "normal" : "explosive";
+  } else if(customModes.some(mode=>mode.id===selectedMode)){
     const weights={normal:9,fast:2,big:1};const total=availableTypes.reduce((sum,t)=>sum+weights[t],0);let pick=Math.random()*total;
     for(const t of availableTypes){pick-=weights[t];if(pick<0){type=t;break}}
   }
@@ -2366,8 +2369,6 @@ function spawnMissile() {
       m.targetRow = targetIndex;
     }
     m.phase = "approach";
-    m.warningElapsed = 0;
-    m.nextBeep = 0;
     m.beepCount = 0;
     m.flashUntil = 0;
   }
@@ -3776,28 +3777,6 @@ function gameLoop(now) {
   for (const m of missiles) {
     const g = getLayout();
 
-    if (m.type === "explosive" && m.phase === "warning") {
-      m.warningElapsed += dt * 1000 * timeScale;
-      while (m.beepCount < 3 && m.warningElapsed >= m.nextBeep) {
-        playSpecialSound(880, 0.085, 0.075);
-        m.flashUntil = now + 125;
-        m.beepCount++;
-        m.nextBeep += 360;
-      }
-      m.element.classList.toggle("flash-white", now < m.flashUntil);
-      if (m.warningElapsed >= 1080) {
-        const blastX = m.x;
-        const blastY = m.y;
-        const targetCol = m.targetCol;
-        const targetRow = m.targetRow;
-        m.element.remove();
-        if (createExplosiveBlast(blastX, blastY, targetCol, targetRow)) return;
-      } else {
-        remaining.push(m);
-      }
-      continue;
-    }
-
     const insideGrid =
       m.x >= g.gridLeft &&
       m.x <= g.gridLeft + g.gridWidth &&
@@ -3814,21 +3793,47 @@ function gameLoop(now) {
       m.vy = directionY * m.baseSpeed;
     }
 
-    m.x += m.vx * speedFactor * dt;
-    m.y += m.vy * speedFactor * dt;
+    if (m.type === "explosive") {
+      const distanceBeforeMove = Math.abs(m.targetX - m.x) + Math.abs(m.targetY - m.y);
+      const currentSpeed = Math.hypot(m.vx, m.vy) * speedFactor;
+      const timeToTarget = currentSpeed > 0 ? distanceBeforeMove / currentSpeed : Infinity;
 
-    if (m.type === "explosive" && m.phase === "approach") {
-      const reached = m.vx > 0 ? m.x >= m.targetX : m.vx < 0 ? m.x <= m.targetX : m.vy > 0 ? m.y >= m.targetY : m.y <= m.targetY;
-      if (reached) {
+      if (m.phase === "approach" && timeToTarget <= 0.72) {
+        m.phase = "warning";
+      }
+
+      if (m.phase === "warning") {
+        const beepThreshold = m.beepCount === 0 ? 0.72 : 0.36;
+        if (m.beepCount < 2 && timeToTarget <= beepThreshold) {
+          playSpecialSound(880, 0.085, 0.075);
+          m.flashUntil = now + 125;
+          m.beepCount++;
+        }
+        m.element.classList.toggle("flash-white", now < m.flashUntil);
+      }
+
+      const travelDistance = currentSpeed * dt;
+      if (m.phase === "warning" && travelDistance >= distanceBeforeMove) {
         m.x = m.targetX;
         m.y = m.targetY;
-        m.vx = 0;
-        m.vy = 0;
-        m.phase = "warning";
-        m.warningElapsed = 0;
-        m.nextBeep = 0;
-        m.beepCount = 0;
+        m.element.remove();
+        if (createExplosiveBlast(m.x, m.y, m.targetCol, m.targetRow)) return;
+        continue;
       }
+
+      if (m.phase === "warning") {
+        const dx = m.targetX - m.x;
+        const dy = m.targetY - m.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        m.x += dx / distance * travelDistance;
+        m.y += dy / distance * travelDistance;
+      } else {
+        m.x += m.vx * speedFactor * dt;
+        m.y += m.vy * speedFactor * dt;
+      }
+    } else {
+      m.x += m.vx * speedFactor * dt;
+      m.y += m.vy * speedFactor * dt;
     }
 
     const vertical = m.angle === 90 || m.angle === -90;
