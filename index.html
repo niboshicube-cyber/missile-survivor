@@ -3722,6 +3722,7 @@ function movePlayer(dx, dy) {
 function gameLoop(now) {
   if (!running) return;
 
+  const timeScale = slowMotionActive ? 0.1 : 1;
   const dt = Math.min((now - previousTime) / 1000, 0.05);
   previousTime = now;
 
@@ -3851,7 +3852,6 @@ function gameLoop(now) {
   updateMogomogoCreatures(dt, speedFactor, now);
 
   gameElapsed += dt * (slowMotionActive ? 0.1 : 1);
-  const timeScale = slowMotionActive ? 0.1 : 1;
 
   checkFlameCollisions(dt, timeScale);
 
