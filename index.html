@@ -440,6 +440,12 @@ body.slow-motion .flame-trail {
 }
 
 
+#labScreen{display:none;width:100%;max-width:360px;margin:0 auto 12px;text-align:left;color:#edf5ff}.game.lab-active #labScreen{display:block}
+.lab-hero{position:relative;overflow:hidden;padding:23px 18px 17px;border:1px solid #42618a;border-radius:15px;background:radial-gradient(ellipse at 50% 0%,rgba(63,139,220,.34),transparent 68%),linear-gradient(145deg,#1a3152,#111c32 72%);box-shadow:inset 0 0 30px rgba(68,142,220,.1),0 10px 28px rgba(0,0,0,.22);text-align:center}.lab-hero-kicker{position:relative;z-index:1;color:#8fb9e8;font-size:9px;font-weight:900;letter-spacing:1.7px}.lab-hero-icon{position:relative;z-index:1;margin:11px auto 2px;color:#ffe18a;font-size:37px;line-height:1;text-shadow:0 0 12px #ffcb55,0 0 28px rgba(255,190,66,.65)}.lab-hero h2{position:relative;z-index:1;margin:7px 0 5px;font-size:23px;letter-spacing:1.5px}.lab-hero p{position:relative;z-index:1;max-width:270px;margin:0 auto;color:#b7c9e2;font-size:11px;line-height:1.7}.lab-orbit{position:absolute;left:50%;top:91px;width:190px;height:70px;border:1px solid rgba(126,190,255,.23);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);pointer-events:none}.lab-orbit-two{width:245px;height:95px;transform:translate(-50%,-50%) rotate(24deg);border-color:rgba(255,210,115,.16)}.lab-fragment-counter{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:center;gap:7px;margin:16px auto 0;padding:8px 12px;width:max-content;max-width:100%;border:1px solid rgba(139,187,244,.35);border-radius:30px;background:rgba(5,14,29,.5)}.lab-fragment-counter span{color:#ffe18a;font-size:16px;text-shadow:0 0 9px #ffc857}.lab-fragment-counter strong{color:#fff;font-size:23px;font-variant-numeric:tabular-nums}.lab-fragment-counter small{color:#9bb5d5;font-size:8px;letter-spacing:1px}
+.lab-development-card{margin-top:12px;padding:15px;border:1px solid #3b5578;border-radius:13px;background:linear-gradient(145deg,#202f49,#172238);box-shadow:0 8px 22px rgba(0,0,0,.2)}.lab-card-topline,.lab-section-heading,.lab-cost-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.lab-card-topline{color:#8eacd2;font-size:9px;font-weight:900;letter-spacing:1px}.lab-live-dot{color:#79e6b2;font-size:9px}.lab-development-card h3{margin:10px 0 5px;font-size:17px}.lab-card-description{margin:0;color:#b5c5dc;font-size:11px;line-height:1.65}.lab-probabilities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:14px 0;padding:10px 5px;border:1px solid rgba(125,157,198,.2);border-radius:9px;background:rgba(8,17,32,.35)}.lab-probabilities div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.lab-probabilities strong{color:#eaf3ff;font-size:13px}.lab-probabilities span{color:#849fbe;font-size:7px;letter-spacing:.5px}.lab-probabilities b{color:#f5c976;font-size:8px}.lab-cost-row{padding:3px 1px 10px;color:#aebfd6;font-size:11px}.lab-cost-row strong{color:#ffe18a;font-size:15px}
+#labDevelopButton{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:48px;padding:10px;border:1px solid #f4ca72;border-radius:9px;background:linear-gradient(110deg,#bd792b,#e6ad4e 52%,#bd792b);color:#241a0c;font-size:14px;font-weight:900;box-shadow:0 0 18px rgba(239,177,76,.18);cursor:pointer}#labDevelopButton span{font-size:17px}#labDevelopButton small{margin-left:3px;font-size:8px;letter-spacing:.5px;opacity:.75}#labDevelopButton:active{transform:scale(.985)}#labDevelopButton:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}#labDevelopStatus{min-height:30px;margin-top:9px;color:#9fb4d0;font-size:10px;line-height:1.5;text-align:center}
+.lab-unlocked-section{margin-top:16px}.lab-section-heading{margin:0 2px 9px}.lab-section-heading h3{margin:0;font-size:14px}.lab-section-heading span{color:#8da9cb;font-size:8px;letter-spacing:.8px}.lab-unlocked-list{display:flex;flex-direction:column;gap:7px}.lab-unlocked-card{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 10px;border:1px solid #344d6d;border-radius:9px;background:rgba(27,42,65,.9)}.lab-unlocked-card .mode-icon-wrap{height:38px;padding:3px 4px;gap:1px;background:rgba(255,255,255,.09)}.lab-unlocked-card .mode-icon,.lab-unlocked-card .mode-icon.single{width:25px;height:25px;flex-basis:25px}.lab-unlocked-card .lab-mode-info{min-width:0;flex:1}.lab-unlocked-card strong{display:block;color:#edf5ff;font-size:11px}.lab-unlocked-card small{display:block;margin-top:2px;color:#8fa8c8;font-size:8px}.lab-empty-state{padding:17px 10px;border:1px dashed #405775;border-radius:9px;color:#8fa5c2;font-size:10px;line-height:1.8;text-align:center}
+.game.lab-active > :not(#bottomNav):not(#onlineRanking):not(#labScreen){visibility:hidden!important}
 #bottomNav {
   display:flex;
   align-items:center;
@@ -489,7 +495,7 @@ body.slow-motion .flame-trail {
   .top-controls { gap: 5px; }
   .mode-icon-wrap { flex: 0 0 auto; width: max-content; min-width: 0; }
   .mode-option .mode-icon-wrap { flex: 0 0 auto; width: max-content; min-width: 0; }
-  .mode-options-list { left: 41px; width: 157px; }
+  .mode-options-list { left: 41px; width: max-content; max-width: calc(100vw - 60px); }
   .mode-option .mode-icon,
   .mode-option .mode-icon.single { width: 27px; height: 27px; flex-basis: 27px; }
   .mode-icon { width: 27px; height: 27px; flex-basis: 27px; }
@@ -782,7 +788,8 @@ body.slow-motion .cell {
   display: none;
   flex-direction: column;
   gap: 3px;
-  width: 157px;
+  width: max-content;
+  max-width: calc(100vw - 60px);
   min-width: 0;
   box-sizing: border-box;
   padding: 5px;
@@ -1304,6 +1311,10 @@ html.game-running .game {
     <button data-dir="right">→</button>
   </div>
 
+  <section id="labScreen" aria-label="ラボ"><div class="lab-hero"><div class="lab-orbit"></div><div class="lab-orbit lab-orbit-two"></div><div class="lab-hero-kicker">MISSILE SURVIVOR / RESEARCH DIVISION</div><div class="lab-hero-icon">✦</div><h2>ミサイル開発</h2><p>宇宙のカケラを集めて、新たなミサイルの組み合わせを開発しよう。</p><div class="lab-fragment-counter"><span>✧</span><strong id="labFragmentCount">0</strong><small>SPACE FRAGMENTS</small></div></div>
+  <div class="lab-development-card"><div class="lab-card-topline"><span>PROJECT : RANDOM MIX</span><span class="lab-live-dot">● READY</span></div><h3>ランダムモード開発</h3><p class="lab-card-description">5種類のミサイルからランダムに選ばれた組み合わせを、新しいモードとして解放する。</p><div class="lab-probabilities"><div><strong>2種類</strong><span>STANDARD</span><b>高確率</b></div><div><strong>3種類</strong><span>ADVANCED</span><b>低確率</b></div><div><strong>4種類</strong><span>RARE</span><b>レア</b></div><div><strong>5種類</strong><span>ULTRA</span><b>超レア</b></div></div><div class="lab-cost-row"><span>開発コスト</span><strong>✦ 10</strong></div><button id="labDevelopButton" type="button"><span>✧</span> 開発を開始する <small>10 FRAGMENTS</small></button><div id="labDevelopStatus" aria-live="polite">開発したモードは、ホーム画面のモード選択に追加されます。</div></div>
+  <div class="lab-unlocked-section"><div class="lab-section-heading"><h3>開発済みモード</h3><span id="labUnlockedCount">0 UNLOCKED</span></div><div id="labUnlockedList" class="lab-unlocked-list"><div class="lab-empty-state">まだ開発されたモードはありません。<br>最初の組み合わせを生み出そう。</div></div></div></section>
+
   <nav id="bottomNav" aria-label="メインメニュー">
     <button id="homeTab" class="active" type="button" aria-label="ホーム" aria-current="page">
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1446,6 +1457,7 @@ registrationNameInput.addEventListener("keydown", event => {
 });
 
 async function submitOnlineScore() {
+  if(customModes.some(mode=>mode.id===selectedMode)){rankingStatus.textContent="開発モードのスコアはオンラインランキング対象外です。";return}
   const playerName = getPlayerName().trim();
 
   if (playerName.length < 1 || playerName.length > 16) {
@@ -1487,6 +1499,7 @@ async function submitOnlineScore() {
 }
 
 async function loadOnlineRanking() {
+  if(customModes.some(mode=>mode.id===selectedMode)){rankingStatus.textContent="開発モードのオンラインランキングはありません。";rankingList.replaceChildren();return}
   rankingStatus.textContent = "ランキングを読み込み中...";
   rankingList.replaceChildren();
 
@@ -1844,6 +1857,13 @@ modeIllustrations.mogomogo = "data:image/svg+xml," + encodeURIComponent(
 const modeTrigger = document.getElementById("modeTrigger");
 const modeOptionsList = document.getElementById("modeOptionsList");
 
+const CUSTOM_MODES_STORAGE_KEY="missileSurvivorDevelopedModes";
+const BASE_MISSILE_TYPES=["normal","fast","big","special","mogomogo"];
+function readCustomModes(){try{const v=JSON.parse(localStorage.getItem(CUSTOM_MODES_STORAGE_KEY)||"[]");return Array.isArray(v)?v.filter(m=>m&&typeof m.id==="string"&&Array.isArray(m.types)&&m.types.length>=2&&m.types.every(t=>BASE_MISSILE_TYPES.includes(t))):[]}catch{return[]}}
+const customModes=readCustomModes();
+function getModeTypes(value){if(value==="all")return["normal","fast","big","special"];const m=customModes.find(x=>x.id===value);return m?m.types.slice():[value]}
+for(const m of customModes)modeOptions.push({value:m.id,label:"MIX "+m.types.length});
+
 function createModeIconWrap(values) {
   const wrapper = document.createElement("span");
   wrapper.className = "mode-icon-wrap";
@@ -1864,10 +1884,8 @@ function closeModeMenu() {
 }
 
 function renderModeIllustrations() {
-  const current = modeOptions.find(mode => mode.value === selectedMode);
-  const values = selectedMode === "all"
-    ? ["normal", "fast", "big", "special"]
-    : [selectedMode];
+  const current = modeOptions.find(mode => mode.value === selectedMode) || modeOptions[0];
+  const values = getModeTypes(selectedMode);
 
   modeCurrent.replaceChildren();
   modeCurrent.setAttribute("aria-label", current.label);
@@ -1882,9 +1900,7 @@ function renderModeIllustrations() {
     option.setAttribute("aria-label", mode.label);
     option.setAttribute("aria-checked", String(mode.value === selectedMode));
 
-    const optionValues = mode.value === "all"
-      ? ["normal", "fast", "big", "special"]
-      : [mode.value];
+    const optionValues = getModeTypes(mode.value);
 
     option.appendChild(createModeIconWrap(optionValues));
 
@@ -2223,14 +2239,12 @@ function spawnMissile() {
   const lane = Math.floor(Math.random() * SIZE);
 
   const roll = Math.random();
-
-  const type = selectedMode === "all"
-    ? (
-        roll < 3 / 4 ? "normal" :
-        roll < 11 / 12 ? "fast" :
-        "big"
-      )
-    : selectedMode;
+  const availableTypes = getModeTypes(selectedMode).filter(type => ["normal","fast","big"].includes(type));
+  let type = selectedMode === "all" ? (roll<3/4?"normal":roll<11/12?"fast":"big") : selectedMode;
+  if(customModes.some(mode=>mode.id===selectedMode)){
+    const weights={normal:9,fast:2,big:1};const total=availableTypes.reduce((sum,t)=>sum+weights[t],0);let pick=Math.random()*total;
+    for(const t of availableTypes){pick-=weights[t];if(pick<0){type=t;break}}
+  }
 
   const m = {
     type,
@@ -3602,46 +3616,13 @@ function gameLoop(now) {
     stopSlowMotionSound();
   }
 
-  if (
-    selectedMode === "all" &&
-    now - lastSpecialSpawnTime >= 5000
-  ) {
-    spawnSpecialMissile();
-    lastSpecialSpawnTime = now;
-  }
-
-  if (
-    selectedMode === "special" &&
-    now - lastSpecialSpawnTime >= spawnInterval
-  ) {
-    spawnSpecialMissile();
-    lastSpecialSpawnTime = now;
-  }
-
-  if (
-    selectedMode === "mogomogo" &&
-    now - lastMogomogoSpawnTime >= 4200
-  ) {
-    spawnMogomogo();
-    lastMogomogoSpawnTime = now;
-  }
-
-  if (
-    selectedMode !== "special" &&
-    selectedMode !== "mogomogo" &&
-    now - lastSpawnTime >= spawnInterval
-  ) {
-    spawnMissile();
-
-    if (
-      selectedMode === "all" &&
-      Math.random() < 1 / 30
-    ) {
-      spawnSpecialMissile();
-    }
-
-    lastSpawnTime = now;
-  }
+  const activeModeTypes=getModeTypes(selectedMode);
+  const isCustomMode=customModes.some(mode=>mode.id===selectedMode);
+  const hasStandardMissiles=activeModeTypes.some(type=>["normal","fast","big"].includes(type));
+  if((selectedMode==="all"||(isCustomMode&&activeModeTypes.includes("special")))&&now-lastSpecialSpawnTime>=5000){spawnSpecialMissile();lastSpecialSpawnTime=now}
+  if(selectedMode==="special"&&now-lastSpecialSpawnTime>=spawnInterval){spawnSpecialMissile();lastSpecialSpawnTime=now}
+  if((selectedMode==="mogomogo"||(isCustomMode&&activeModeTypes.includes("mogomogo")))&&now-lastMogomogoSpawnTime>=4200){spawnMogomogo();lastMogomogoSpawnTime=now}
+  if(hasStandardMissiles&&now-lastSpawnTime>=spawnInterval){spawnMissile();if(selectedMode==="all"&&Math.random()<1/30)spawnSpecialMissile();lastSpawnTime=now}
   const g = getLayout();
   const remaining = [];
 
@@ -3814,10 +3795,29 @@ function endGame() {
 }
 
 const homeTab = document.getElementById("homeTab");
+const labFragmentCount=document.getElementById("labFragmentCount"),labDevelopButton=document.getElementById("labDevelopButton"),labDevelopStatus=document.getElementById("labDevelopStatus"),labUnlockedCount=document.getElementById("labUnlockedCount"),labUnlockedList=document.getElementById("labUnlockedList");
+const DEVELOPMENT_COST=10;
+function renderLabScreen(){
+ const fragments=readTotalFragments();labFragmentCount.textContent=fragments.toLocaleString();labDevelopButton.disabled=fragments<DEVELOPMENT_COST;labUnlockedCount.textContent=customModes.length+" UNLOCKED";labUnlockedList.replaceChildren();
+ if(!customModes.length){const empty=document.createElement("div");empty.className="lab-empty-state";empty.innerHTML="まだ開発されたモードはありません。<br>最初の組み合わせを生み出そう。";labUnlockedList.appendChild(empty);return}
+ for(const mode of customModes){const card=document.createElement("div");card.className="lab-unlocked-card";card.appendChild(createModeIconWrap(mode.types));const info=document.createElement("div");info.className="lab-mode-info";const title=document.createElement("strong");const names={normal:"普通",fast:"高速",big:"大型",special:"ビーム",mogomogo:"モゴモゴ"};title.textContent="MIX "+mode.types.length+" / "+mode.types.map(t=>names[t]).join(" + ");const detail=document.createElement("small");detail.textContent=mode.types.length===5?"ULTRA RARE":mode.types.length===4?"RARE":mode.types.length===3?"ADVANCED":"STANDARD MIX";info.append(title,detail);card.appendChild(info);labUnlockedList.appendChild(card)}
+}
+function developRandomMode(){
+ const fragments=readTotalFragments();if(fragments<DEVELOPMENT_COST){labDevelopStatus.textContent="宇宙のカケラが足りません。あと "+(DEVELOPMENT_COST-fragments)+" 個必要です。";return}
+ const roll=Math.random(),count=roll<.68?2:roll<.93?3:roll<.99?4:5,shuffled=BASE_MISSILE_TYPES.slice();
+ for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+ const mode={id:"mix_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),types:shuffled.slice(0,count)};
+ saveTotalFragments(fragments-DEVELOPMENT_COST);customModes.push(mode);modeOptions.push({value:mode.id,label:"MIX "+count});try{localStorage.setItem(CUSTOM_MODES_STORAGE_KEY,JSON.stringify(customModes))}catch{}
+ renderModeIllustrations();renderLabScreen();const rarity=count===5?"超レア！":count===4?"レア！":count===3?"上級モード！":"新モード！";labDevelopStatus.textContent=rarity+"「MIX "+count+"」が完成！ホームのモード選択に追加されたよ。";labDevelopStatus.style.color=count>=4?"#ffe18a":"#9fe8c2";
+}
+labDevelopButton.addEventListener("click",developRandomMode);renderLabScreen();
+
+
 const labTab = document.getElementById("labTab");
 function setMainTab(tab) {
   const isLab = tab === "lab";
   document.querySelector(".game").classList.toggle("lab-active", isLab);
+  if (isLab) renderLabScreen();
   homeTab.classList.toggle("active", !isLab);
   labTab.classList.toggle("active", isLab);
   if (isLab) {
