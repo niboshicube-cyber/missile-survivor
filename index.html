@@ -1714,28 +1714,39 @@ function drawExplosionEffect(context, effect, now) {
     const directionY = Math.sin(particle.angle);
     const px = x + directionX * travel;
     const py = y + directionY * travel + gravity;
-    const tail = particle.size * (1.8 - progress * 0.7);
+    const tail = particle.size * (2.8 - progress * 1.1);
     const tailX = px - directionX * tail;
-    const tailY = py - directionY * tail - tail * 0.12;
-    const opacity = Math.pow(1 - progress, 1.15);
-    const color = particle.hot ? "#fff0a0" : (particle.size > 9 ? "#ff9a43" : "#ffd36b");
+    const tailY = py - directionY * tail - tail * 0.1;
+    const opacity = Math.pow(1 - progress, 0.95);
+    const color = particle.hot ? "#fff7df" : "#ff7a24";
+    const width = particle.hot ? 3.2 : 2.4;
 
     context.save();
     context.globalAlpha = opacity;
     context.lineCap = "round";
-    context.strokeStyle = color;
-    context.lineWidth = particle.hot ? 2.5 : 1.5;
-    context.shadowColor = color;
-    context.shadowBlur = particle.hot ? 8 : 4;
+    context.strokeStyle = particle.hot ? "#ffad45" : "#ff5a16";
+    context.lineWidth = width * 2.1;
+    context.shadowColor = "#ff6a1a";
+    context.shadowBlur = 13;
     context.beginPath();
     context.moveTo(tailX, tailY);
     context.lineTo(px, py);
     context.stroke();
 
-    context.fillStyle = "#fff8d8";
-    context.shadowBlur = 5;
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.shadowColor = color;
+    context.shadowBlur = particle.hot ? 12 : 7;
     context.beginPath();
-    context.arc(px, py, particle.hot ? 1.8 : 1.1, 0, Math.PI * 2);
+    context.moveTo(tailX, tailY);
+    context.lineTo(px, py);
+    context.stroke();
+
+    context.fillStyle = "#ffffff";
+    context.shadowColor = "#fff0c2";
+    context.shadowBlur = 10;
+    context.beginPath();
+    context.arc(px, py, particle.hot ? 3.2 : 2.2, 0, Math.PI * 2);
     context.fill();
     context.restore();
   }
@@ -2882,14 +2893,15 @@ function createExplosion(x, y) {
   }
 
   const particles = [];
-  for (let i = 0; i < 32; i++) {
-    const angle = Math.PI * 2 * i / 32
-      + (Math.random() - 0.5) * 0.2;
+  for (let i = 0; i < 48; i++) {
+    const angle = Math.PI * 2 * i / 48
+      + (Math.random() - 0.5) * 0.42;
+    const hot = Math.random() < 0.38;
     particles.push({
       angle,
-      distance: 45 + Math.random() * 115,
-      hot: i % 4 === 0,
-      size: i % 4 === 0 ? 12 : 8
+      distance: 55 + Math.random() * 125,
+      hot,
+      size: hot ? 13 + Math.random() * 6 : 9 + Math.random() * 6
     });
   }
 
