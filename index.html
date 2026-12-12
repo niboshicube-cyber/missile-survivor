@@ -4011,14 +4011,13 @@ const stars = [];
 let starLastFrame = 0;
 
 function createStar(rect) {
-  const angle = Math.random() * Math.PI * 2;
   const speed = 8 + Math.random() * 32;
   return {
     x: Math.random() * rect.width,
     y: Math.random() * rect.height,
     size: 0.4 + Math.random() * 1.5,
-    vx: Math.cos(angle) * speed,
-    vy: Math.sin(angle) * speed,
+    vx: -speed,
+    vy: speed * 0.35,
     alpha: 0.3 + Math.random() * 0.7
   };
 }
