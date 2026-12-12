@@ -219,6 +219,19 @@ html.game-running #stage {
   pointer-events: none;
   will-change: left, top;
 }
+.missile.explosive-missile {
+  width: 29px;
+  height: 13px;
+  border: 1px solid #ffc06a;
+  border-radius: 0 55% 55% 0;
+  background: linear-gradient(90deg,#a9360b 0%,#ff6a16 38%,#ffb02e 72%,#fff0a0 100%);
+  box-shadow: 0 0 5px #ff741b,0 0 12px rgba(255,91,16,.9),0 0 20px rgba(255,145,32,.55);
+}
+.missile.explosive-missile.flash-white {
+  background: #fff !important;
+  border-color: #fff !important;
+  box-shadow: 0 0 7px #fff,0 0 17px #fff,0 0 25px #ffb34a;
+}
 
 .mogomogo-segment {
   position: absolute;
@@ -1626,6 +1639,7 @@ const gaugePercent = document.getElementById("gaugePercent");
 const attackButton = document.getElementById("attackButton");
 
 const explosionEffects = [];
+const explosiveBlastEffects = [];
 const fragmentEffects = [];
 let effectAnimationId = null;
 let effectDpr = 1;
@@ -1811,6 +1825,9 @@ function drawEffects(now) {
   for (const effect of explosionEffects) {
     drawExplosionEffect(explosionContext, effect, now);
   }
+  for (const effect of explosiveBlastEffects) {
+    drawExplosiveBlastEffect(explosionContext, effect, now);
+  }
   for (const effect of fragmentEffects) {
     drawFragmentEffect(fragmentContext, effect, now);
   }
@@ -1818,11 +1835,14 @@ function drawEffects(now) {
   for (let i = explosionEffects.length - 1; i >= 0; i--) {
     if (now - explosionEffects[i].start >= 900) explosionEffects.splice(i, 1);
   }
+  for (let i = explosiveBlastEffects.length - 1; i >= 0; i--) {
+    if (now - explosiveBlastEffects[i].start >= 1350) explosiveBlastEffects.splice(i, 1);
+  }
   for (let i = fragmentEffects.length - 1; i >= 0; i--) {
     if (now - fragmentEffects[i].start >= 1900) fragmentEffects.splice(i, 1);
   }
 
-  if (explosionEffects.length || fragmentEffects.length) {
+  if (explosionEffects.length || explosiveBlastEffects.length || fragmentEffects.length) {
     requestEffectFrame();
   }
 }
@@ -1839,7 +1859,8 @@ const modeMenu = document.getElementById("modeMenu");
 const modeCurrent = document.getElementById("modeCurrent");
 
 const modeOptions = [
-  { value: "normal", label: "NORMAL" }
+  { value: "normal", label: "NORMAL" },
+  { value: "explosive", label: "BLAST TEST" }
 ];
 
 const modeIllustrations = {
@@ -1849,6 +1870,9 @@ const modeIllustrations = {
   special: "data:image/png;base64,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"
 };
 
+modeIllustrations.explosive = "data:image/svg+xml," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 48"><defs><linearGradient id="e" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a9360b"/><stop offset=".42" stop-color="#ff6a16"/><stop offset=".78" stop-color="#ffb02e"/><stop offset="1" stop-color="#fff0a0"/></linearGradient></defs><path d="M13 24 L29 17 L84 17 Q101 24 84 31 L29 31 Z" fill="url(#e)" stroke="#ffd08a" stroke-width="2"/><path d="M15 24 L4 17 L8 24 L4 31 Z" fill="#ff6a16"/><circle cx="76" cy="24" r="3" fill="#fff2b4"/></svg>'
+);
 modeIllustrations.mogomogo = "data:image/svg+xml," + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 48"><defs><radialGradient id="g" cx="32%" cy="27%" r="78%"><stop offset="0" stop-color="#c9f5a0"/><stop offset=".38" stop-color="#a9e47a"/><stop offset=".72" stop-color="#8bcb5e"/><stop offset="1" stop-color="#72b64c"/></radialGradient></defs><g fill="url(#g)"><circle cx="22" cy="24" r="7"/><circle cx="40" cy="24" r="9"/><circle cx="62" cy="24" r="11.5"/><circle cx="88" cy="24" r="14"/></g></svg>'
 );
@@ -2287,9 +2311,14 @@ function spawnMissile() {
     m.baseSpeed = 77;
     m.element.style.background = "#05070c";
     m.element.style.border = "1px solid #718096";
+  } else if (type === "explosive") {
+    m.w = 29;
+    m.h = 13;
+    m.baseSpeed = 190;
+    m.speed = 77;
   }
 
-  m.element.className = "missile";
+  m.element.className = "missile" + (type === "explosive" ? " explosive-missile" : "");
   m.element.style.width = m.w + "px";
   m.element.style.height = m.h + "px";
 
@@ -2321,6 +2350,26 @@ function spawnMissile() {
     m.y = g.height + m.w / 2;
     m.vy = -m.speed;
     m.angle = -90;
+  }
+
+  if (type === "explosive") {
+    const targetIndex = Math.floor(Math.random() * SIZE);
+    if (side === 0 || side === 1) {
+      m.targetX = g.gridLeft + (targetIndex + 0.5) * g.cellWidth;
+      m.targetY = g.gridTop + (lane + 0.5) * g.cellHeight;
+      m.targetCol = targetIndex;
+      m.targetRow = lane;
+    } else {
+      m.targetX = g.gridLeft + (lane + 0.5) * g.cellWidth;
+      m.targetY = g.gridTop + (targetIndex + 0.5) * g.cellHeight;
+      m.targetCol = lane;
+      m.targetRow = targetIndex;
+    }
+    m.phase = "approach";
+    m.warningElapsed = 0;
+    m.nextBeep = 0;
+    m.beepCount = 0;
+    m.flashUntil = 0;
   }
 
   m.element.style.transform = `rotate(${m.angle}deg)`;
@@ -2886,6 +2935,92 @@ function checkSpecialCollision() {
   });
 }
 
+function createExplosiveBlast(x, y, targetCol, targetRow) {
+  const g = getLayout();
+  const radius = Math.min(g.cellWidth, g.cellHeight) * 1.5;
+  const sparks = [];
+  const smoke = [];
+  for (let i = 0; i < 22; i++) {
+    const angle = Math.PI * 2 * i / 22 + (Math.random() - 0.5) * 0.18;
+    sparks.push({ angle, distance: radius * (0.75 + Math.random() * 0.75), size: 2 + Math.random() * 3 });
+  }
+  for (let i = 0; i < 14; i++) {
+    smoke.push({ angle: Math.PI * 2 * i / 14, distance: radius * (0.25 + Math.random() * 0.65), size: radius * (0.16 + Math.random() * 0.12) });
+  }
+  explosiveBlastEffects.push({ x, y, radius, start: performance.now(), sparks, smoke });
+  requestEffectFrame();
+
+  if (Math.abs(player.x - targetCol) <= 1 && Math.abs(player.y - targetRow) <= 1) {
+    handlePlayerHit();
+    return true;
+  }
+  return false;
+}
+
+function drawExplosiveBlastEffect(context, effect, now) {
+  const elapsed = now - effect.start;
+  const progress = Math.min(1, elapsed / 1250);
+  const expansion = progress < 0.22 ? 0.25 + 0.95 * (progress / 0.22) : 1.2 + 0.18 * ((progress - 0.22) / 0.78);
+  const radius = effect.radius * expansion;
+  const fade = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.82);
+
+  context.save();
+  context.globalAlpha = fade;
+  const core = context.createRadialGradient(effect.x, effect.y, 0, effect.x, effect.y, radius);
+  core.addColorStop(0, "rgba(255,245,210,.98)");
+  core.addColorStop(.16, "rgba(255,154,42,.98)");
+  core.addColorStop(.42, "rgba(210,35,18,.9)");
+  core.addColorStop(.7, "rgba(65,13,17,.78)");
+  core.addColorStop(1, "rgba(15,10,18,0)");
+  context.fillStyle = core;
+  context.beginPath();
+  context.arc(effect.x, effect.y, radius, 0, Math.PI * 2);
+  context.fill();
+
+  context.globalAlpha = fade * (1 - progress * .65);
+  context.strokeStyle = "#ffb14a";
+  context.lineWidth = Math.max(1, effect.radius * .12 * (1 - progress));
+  context.shadowColor = "#ff4a1c";
+  context.shadowBlur = 18;
+  context.beginPath();
+  context.arc(effect.x, effect.y, radius * .78, 0, Math.PI * 2);
+  context.stroke();
+  context.restore();
+
+  for (const puff of effect.smoke) {
+    const drift = progress * effect.radius * .55;
+    const px = effect.x + Math.cos(puff.angle) * (puff.distance + drift);
+    const py = effect.y + Math.sin(puff.angle) * (puff.distance + drift) - progress * effect.radius * .18;
+    const puffRadius = puff.size * (0.65 + progress * 1.25);
+    context.save();
+    context.globalAlpha = fade * .58;
+    const smokeGradient = context.createRadialGradient(px, py, 0, px, py, puffRadius);
+    smokeGradient.addColorStop(0, "rgba(12,13,20,.82)");
+    smokeGradient.addColorStop(.62, "rgba(42,35,39,.68)");
+    smokeGradient.addColorStop(1, "rgba(55,42,43,0)");
+    context.fillStyle = smokeGradient;
+    context.beginPath();
+    context.arc(px, py, puffRadius, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
+  for (const spark of effect.sparks) {
+    const travel = spark.distance * Math.min(1, progress * 1.5);
+    const px = effect.x + Math.cos(spark.angle) * travel;
+    const py = effect.y + Math.sin(spark.angle) * travel;
+    context.save();
+    context.globalAlpha = fade * (1 - progress * .5);
+    context.fillStyle = spark.size > 4 ? "#fff1bd" : "#ff6b27";
+    context.shadowColor = "#ff541d";
+    context.shadowBlur = 9;
+    context.beginPath();
+    context.arc(px, py, spark.size * (1 - progress * .65), 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+}
+
 function createExplosion(x, y) {
   playExplosionSound();
 
@@ -2951,6 +3086,7 @@ function getCollidingMissile() {
   const bottom = top + g.cellHeight - 10;
 
   return missiles.find(m => {
+    if (m.type === "explosive") return false;
     const vertical = m.angle === 90 || m.angle === -90;
     const w = vertical ? m.h : m.w;
     const h = vertical ? m.w : m.h;
@@ -3628,7 +3764,7 @@ function gameLoop(now) {
 
   const activeModeTypes=getModeTypes(selectedMode);
   const isCustomMode=customModes.some(mode=>mode.id===selectedMode);
-  const hasStandardMissiles=activeModeTypes.some(type=>["normal","fast","big"].includes(type));
+  const hasStandardMissiles=activeModeTypes.some(type=>["normal","fast","big","explosive"].includes(type));
   if((selectedMode==="all"||(isCustomMode&&activeModeTypes.includes("special")))&&now-lastSpecialSpawnTime>=5000){spawnSpecialMissile();lastSpecialSpawnTime=now}
   if(selectedMode==="special"&&now-lastSpecialSpawnTime>=spawnInterval){spawnSpecialMissile();lastSpecialSpawnTime=now}
   if((selectedMode==="mogomogo"||(isCustomMode&&activeModeTypes.includes("mogomogo")))&&now-lastMogomogoSpawnTime>=4200){spawnMogomogo();lastMogomogoSpawnTime=now}
@@ -3638,6 +3774,28 @@ function gameLoop(now) {
 
   for (const m of missiles) {
     const g = getLayout();
+
+    if (m.type === "explosive" && m.phase === "warning") {
+      m.warningElapsed += dt * 1000 * timeScale;
+      while (m.beepCount < 3 && m.warningElapsed >= m.nextBeep) {
+        playSpecialSound(880, 0.085, 0.075);
+        m.flashUntil = now + 125;
+        m.beepCount++;
+        m.nextBeep += 360;
+      }
+      m.element.classList.toggle("flash-white", now < m.flashUntil);
+      if (m.warningElapsed >= 1080) {
+        const blastX = m.x;
+        const blastY = m.y;
+        const targetCol = m.targetCol;
+        const targetRow = m.targetRow;
+        m.element.remove();
+        if (createExplosiveBlast(blastX, blastY, targetCol, targetRow)) return;
+      } else {
+        remaining.push(m);
+      }
+      continue;
+    }
 
     const insideGrid =
       m.x >= g.gridLeft &&
@@ -3657,6 +3815,20 @@ function gameLoop(now) {
 
     m.x += m.vx * speedFactor * dt;
     m.y += m.vy * speedFactor * dt;
+
+    if (m.type === "explosive" && m.phase === "approach") {
+      const reached = m.vx > 0 ? m.x >= m.targetX : m.vx < 0 ? m.x <= m.targetX : m.vy > 0 ? m.y >= m.targetY : m.y <= m.targetY;
+      if (reached) {
+        m.x = m.targetX;
+        m.y = m.targetY;
+        m.vx = 0;
+        m.vy = 0;
+        m.phase = "warning";
+        m.warningElapsed = 0;
+        m.nextBeep = 0;
+        m.beepCount = 0;
+      }
+    }
 
     const vertical = m.angle === 90 || m.angle === -90;
     const halfW = (vertical ? m.h : m.w) / 2;
