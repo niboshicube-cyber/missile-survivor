@@ -452,9 +452,11 @@ body.slow-motion .flame-trail {
 #bottomNav button {
   display:flex;
   flex:1;
+  flex-direction:column;
   align-items:center;
   justify-content:center;
-  min-height:44px;
+  gap:3px;
+  min-height:58px;
   padding:6px;
   border:0;
   background:transparent;
@@ -465,15 +467,21 @@ body.slow-motion .flame-trail {
   display:block;
   width:27px;
   height:27px;
+  flex:0 0 27px;
   fill:none;
   stroke:currentColor;
   stroke-width:1.8;
   stroke-linecap:round;
   stroke-linejoin:round;
 }
+#bottomNav button span {
+  font-size:10px;
+  line-height:1.2;
+  color:currentColor;
+}
 #bottomNav button.active { color:#ff9f43; }
 .game.lab-active > :not(#bottomNav):not(#onlineRanking) {
-  display:none !important;
+  visibility:hidden !important;
 }
 .game.lab-active #bottomNav { margin-top:18px; }
 
@@ -1301,12 +1309,14 @@ html.game-running .game {
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>
       </svg>
+      <span>ホーム</span>
     </button>
     <button id="labTab" type="button" aria-label="ラボ">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M9 3h6M10 3v6l-5.5 9.2A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.8L14 9V3"/>
         <path d="M7.5 16h9"/>
       </svg>
+      <span>ラボ</span>
     </button>
   </nav>
 
