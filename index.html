@@ -2960,7 +2960,7 @@ function createExplosiveBlast(x, y, targetCol, targetRow) {
 function drawExplosiveBlastEffect(context, effect, now) {
   const elapsed = now - effect.start;
   const progress = Math.min(1, elapsed / 1250);
-  const expansion = progress < 0.22 ? 0.25 + 0.95 * (progress / 0.22) : 1.2 + 0.18 * ((progress - 0.22) / 0.78);
+  const expansion = progress < 0.22 ? 0.15 + 0.85 * (progress / 0.22) : 1;
   const radius = effect.radius * expansion;
   const fade = progress < 0.18 ? 1 : Math.max(0, 1 - (progress - 0.18) / 0.82);
 
