@@ -3808,7 +3808,7 @@ function endGame() {
 const homeTab = document.getElementById("homeTab");
 const labFragmentCount=document.getElementById("labFragmentCount"),labDevelopButton=document.getElementById("labDevelopButton"),labDevelopStatus=document.getElementById("labDevelopStatus"),labUnlockedCount=document.getElementById("labUnlockedCount"),labUnlockedList=document.getElementById("labUnlockedList"),labTestResetButton=document.getElementById("labTestResetButton"),labDevelopmentCost=document.getElementById("labDevelopmentCost"),labDevelopCostLabel=document.getElementById("labDevelopCostLabel");
 const DEVELOPMENT_COST=10;
-const DEVELOPMENT_COST_SEQUENCE=[12.5,25,50,100,100,200,200,200,200,250];
+const DEVELOPMENT_COST_SEQUENCE=[10,25,50,100,100,200,200,200,200,250];
 function getCompletedDevelopmentCount(){return unlockedMissileTypes.length-1+customModes.length}
 function getDevelopmentCost(){return DEVELOPMENT_COST_SEQUENCE[Math.min(getCompletedDevelopmentCount(),DEVELOPMENT_COST_SEQUENCE.length-1)]}
 function renderLabScreen(){
