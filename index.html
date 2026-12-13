@@ -799,6 +799,7 @@ body.slow-motion .cell {
 }
 
 .mode-icon.single { width: 31px; height: 31px; flex-basis: 31px; }
+.mode-icon-explosive { width: 23px; height: 23px; flex-basis: 23px; }
 .mode-icon-beam { filter: drop-shadow(0 0 3px rgba(255, 220, 35, .75)) drop-shadow(0 0 6px rgba(255, 205, 20, .5)); }
 
 .mode-options-list {
@@ -1904,7 +1905,7 @@ function createModeIconWrap(values) {
   wrapper.className = "mode-icon-wrap";
   for (const value of values) {
     const img = document.createElement("img");
-    img.className = "mode-icon" + (values.length === 1 ? " single" : "") + (value === "special" ? " mode-icon-beam" : "");
+    img.className = "mode-icon" + (values.length === 1 ? " single" : "") + (value === "special" ? " mode-icon-beam" : "") + (value === "explosive" ? " mode-icon-explosive" : "");
     img.src = modeIllustrations[value];
     img.alt = "";
     img.draggable = false;
@@ -2986,15 +2987,33 @@ function drawExplosiveBlastEffect(context, effect, now) {
   context.save();
   context.globalAlpha = coreFade * 0.95;
   const core = context.createRadialGradient(effect.x, effect.y, 0, effect.x, effect.y, effect.radius);
-  core.addColorStop(0, "rgba(24,12,19,.98)");
-  core.addColorStop(.28, "rgba(112,22,32,.94)");
-  core.addColorStop(.62, "rgba(58,17,26,.82)");
-  core.addColorStop(.86, "rgba(25,18,25,.48)");
-  core.addColorStop(1, "rgba(18,16,22,0)");
+  core.addColorStop(0, "rgba(12,7,14,1)");
+  core.addColorStop(.24, "rgba(45,8,19,1)");
+  core.addColorStop(.48, "rgba(145,18,35,.98)");
+  core.addColorStop(.72, "rgba(91,12,27,.92)");
+  core.addColorStop(.9, "rgba(28,13,22,.72)");
+  core.addColorStop(1, "rgba(12,8,16,0)");
   context.fillStyle = core;
   context.beginPath();
   context.arc(effect.x, effect.y, effect.radius, 0, Math.PI * 2);
   context.fill();
+
+  context.globalAlpha = coreFade;
+  context.beginPath();
+  context.arc(effect.x, effect.y, effect.radius * 0.78, 0, Math.PI * 2);
+  context.strokeStyle = "rgba(15,5,13,.98)";
+  context.lineWidth = Math.max(2, effect.radius * 0.17);
+  context.shadowColor = "rgba(190,18,38,.9)";
+  context.shadowBlur = Math.max(5, effect.radius * 0.22);
+  context.stroke();
+
+  context.beginPath();
+  context.arc(effect.x, effect.y, effect.radius * 0.61, 0, Math.PI * 2);
+  context.strokeStyle = "rgba(205,28,48,.92)";
+  context.lineWidth = Math.max(2, effect.radius * 0.09);
+  context.shadowColor = "rgba(230,28,48,.85)";
+  context.shadowBlur = Math.max(4, effect.radius * 0.16);
+  context.stroke();
   context.restore();
 
   for (const puff of effect.smoke) {
