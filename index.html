@@ -3083,28 +3083,6 @@ function drawDangerBlastEffect(context, effect, now) {
   context.arc(effect.x, effect.y, coreRadius, 0, Math.PI * 2);
   context.fill();
 
-  context.save();
-  context.translate(effect.x, effect.y);
-  context.rotate(elapsed * 0.0018);
-  const rayCount = 18;
-  const rayOuter = radius * (0.88 - 0.12 * Math.min(1, elapsed / 500));
-  const rayInner = radius * 0.48;
-  context.beginPath();
-  for (let i = 0; i < rayCount * 2; i++) {
-    const angle = i * Math.PI / rayCount;
-    const r = i % 2 === 0 ? rayOuter : rayInner;
-    const px = Math.cos(angle) * r;
-    const py = Math.sin(angle) * r;
-    if (i === 0) context.moveTo(px, py);
-    else context.lineTo(px, py);
-  }
-  context.closePath();
-  context.globalAlpha = Math.max(0, 0.78 * (1 - elapsed / 560));
-  context.fillStyle = "rgba(255,55,38,.82)";
-  context.shadowColor = "#ff2b22";
-  context.shadowBlur = radius * 0.12;
-  context.fill();
-  context.restore();
 
   for (let ring = 0; ring < 2; ring++) {
     const delay = ring * 85;
@@ -3190,25 +3168,6 @@ function drawDangerBlastEffect(context, effect, now) {
     context.beginPath();
     context.arc(px, py, r, 0, Math.PI * 2);
     context.fill();
-    context.restore();
-  }
-
-  if (elapsed > 280) {
-    const emberT = Math.min(1, (elapsed - 280) / 900);
-    context.save();
-    context.globalAlpha = (1 - emberT) * 0.75;
-    context.fillStyle = "#ff7048";
-    context.shadowColor = "#ff3825";
-    context.shadowBlur = 7;
-    for (let i = 0; i < 7; i++) {
-      const a = i * 2.399 + 0.4;
-      const r = radius * (0.2 + (i % 3) * 0.19);
-      const x = effect.x + Math.cos(a) * r;
-      const y = effect.y + Math.sin(a) * r;
-      context.beginPath();
-      context.arc(x, y, 1.2 + (i % 2), 0, Math.PI * 2);
-      context.fill();
-    }
     context.restore();
   }
 
