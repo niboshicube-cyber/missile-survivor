@@ -2070,8 +2070,86 @@ function createFragmentBurst(x, y, multiplier = 1) {
   requestEffectFrame();
 }
 
+let lastSpecialDefeatSoundTime = -Infinity;
+
+function playSpecialDefeatSound() {
+  if (soundVolume <= 0) return;
+
+  try {
+    if (!audioContext) {
+      audioContext = new (
+        window.AudioContext || window.webkitAudioContext
+      )();
+    }
+    if (audioContext.state === "suspended") audioContext.resume();
+
+    const now = audioContext.currentTime;
+    const notes = [783.99, 987.77, 1174.66, 1567.98];
+    const starts = [0, 0.075, 0.15, 0.225];
+
+    notes.forEach((frequency, index) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const start = now + starts[index];
+      const duration = index === 3 ? 0.42 : 0.29;
+
+      oscillator.type = index === 3 ? "sine" : "triangle";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(
+        (index === 3 ? 0.19 : 0.14) * soundVolume,
+        start + 0.012
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        start + duration
+      );
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration);
+    });
+
+    const sparkle = audioContext.createOscillator();
+    const sparkleGain = audioContext.createGain();
+    const sparkleStart = now + 0.25;
+    sparkle.type = "sine";
+    sparkle.frequency.setValueAtTime(2349.32, sparkleStart);
+    sparkle.frequency.exponentialRampToValueAtTime(
+      1760,
+      sparkleStart + 0.22
+    );
+    sparkleGain.gain.setValueAtTime(0.0001, sparkleStart);
+    sparkleGain.gain.linearRampToValueAtTime(
+      0.075 * soundVolume,
+      sparkleStart + 0.01
+    );
+    sparkleGain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      sparkleStart + 0.24
+    );
+    sparkle.connect(sparkleGain);
+    sparkleGain.connect(audioContext.destination);
+    sparkle.start(sparkleStart);
+    sparkle.stop(sparkleStart + 0.25);
+  } catch (error) {}
+}
+
 function awardMissileFragments(type, x, y) {
-  const amount = type === "explosive" ? 3 : type === "fast" ? 2 : type === "big" ? 3 : 1;
+  const isSpecial = ["special", "explosive", "mogomogo"].includes(type);
+  const amount = type === "explosive" || type === "big" || type === "special"
+    ? 3
+    : type === "fast" ? 2 : 1;
+
+  if (isSpecial) {
+    const now = performance.now();
+    if (now - lastSpecialDefeatSoundTime > 120) {
+      playSpecialDefeatSound();
+      lastSpecialDefeatSoundTime = now;
+    }
+  }
+
   runFragments += amount;
   saveTotalFragments(readTotalFragments() + amount);
   createFragmentBurst(x, y, type === "explosive" ? 3 : 1);
@@ -3879,7 +3957,7 @@ function updateElectromagneticWaves(now) {
               : g.gridLeft + g.gridWidth
           );
 
-      awardMissileFragments("big", x, y);
+      awardMissileFragments("special", x, y);
       createExplosion(x, y);
       removeSpecialMissile(special);
     } else {
