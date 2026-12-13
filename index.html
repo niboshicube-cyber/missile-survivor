@@ -803,6 +803,56 @@ body.slow-motion .cell {
 .mode-icon-explosive,
 .mode-option .mode-icon-explosive { width: 18px; height: 18px; flex-basis: 18px; }
 .mode-icon-beam { filter: drop-shadow(0 0 3px rgba(255, 220, 35, .75)) drop-shadow(0 0 6px rgba(255, 205, 20, .5)); }
+.mode-icon-combo-normal-fast,
+.mode-icon-combo-normal-big {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  padding: 5px;
+  gap: 2px;
+  border: 2px solid rgba(153, 211, 255, .9);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgba(79, 139, 204, .5), rgba(24, 43, 70, .96) 72%);
+  box-shadow: 0 0 0 3px rgba(91, 164, 235, .16), 0 0 12px rgba(83, 176, 255, .65), inset 0 0 12px rgba(133, 205, 255, .24);
+}
+.mode-icon-combo-normal-fast::before,
+.mode-icon-combo-normal-big::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 1.5px 6px at 17% 22%, #fff 45%, transparent 75%),
+    radial-gradient(ellipse 1.5px 6px at 83% 24%, #ffe99a 45%, transparent 75%),
+    radial-gradient(ellipse 1.5px 6px at 12% 72%, #8eeaff 45%, transparent 75%),
+    radial-gradient(ellipse 1.5px 6px at 88% 76%, #fff 45%, transparent 75%),
+    radial-gradient(circle 2px at 30% 5%, #fff 45%, transparent 75%),
+    radial-gradient(circle 2px at 70% 95%, #ffd36a 45%, transparent 75%);
+  filter: drop-shadow(0 0 3px #8bdcff);
+  opacity: .95;
+}
+.mode-icon-combo-normal-fast::after,
+.mode-icon-combo-normal-big::after {
+  content: "✦";
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  color: #fff1ad;
+  font-size: 15px;
+  line-height: 1;
+  text-shadow: 0 0 5px #fff, 0 0 11px #64cfff;
+  pointer-events: none;
+}
+.mode-icon-combo-normal-fast .mode-icon,
+.mode-icon-combo-normal-big .mode-icon {
+  position: relative;
+  z-index: 1;
+  width: 29px;
+  height: 29px;
+  flex-basis: 29px;
+  filter: drop-shadow(0 0 3px rgba(255,255,255,.45));
+}
 
 .mode-options-list {
   position: absolute;
@@ -1905,6 +1955,11 @@ for(const m of customModes)modeOptions.push({value:m.id,label:"MIX "+m.types.len
 function createModeIconWrap(values) {
   const wrapper = document.createElement("span");
   wrapper.className = "mode-icon-wrap";
+  if (values.length === 2 && values.includes("normal") && values.includes("fast")) {
+    wrapper.classList.add("mode-icon-combo-normal-fast");
+  } else if (values.length === 2 && values.includes("normal") && values.includes("big")) {
+    wrapper.classList.add("mode-icon-combo-normal-big");
+  }
   for (const value of values) {
     const img = document.createElement("img");
     img.className = "mode-icon" + (values.length === 1 ? " single" : "") + (value === "special" ? " mode-icon-beam" : "") + (value === "explosive" ? " mode-icon-explosive" : "");
