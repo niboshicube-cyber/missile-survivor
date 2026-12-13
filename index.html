@@ -1561,7 +1561,7 @@ async function submitOnlineScore() {
         },
         body: JSON.stringify({
           p_player_name: playerName,
-          p_mode: selectedMode,
+          p_mode: getRankingModeKey(),
           p_score: score
         })
       }
@@ -1589,7 +1589,7 @@ async function loadOnlineRanking() {
     );
 
     url.searchParams.set("select", "player_name,score");
-    url.searchParams.set("mode", "eq." + selectedMode);
+    url.searchParams.set("mode", "eq." + getRankingModeKey());
     url.searchParams.set("order", "score.desc,created_at.asc");
     url.searchParams.set("limit", "10");
 
@@ -1963,6 +1963,14 @@ if(localStorage.getItem(TEST_MODE_RESET_KEY)==="1"){
 }
 for(const type of unlockedMissileTypes){if(type!=="normal")modeOptions.push({value:type,label:type.toUpperCase()})}
 function getModeTypes(value){if(value==="all")return["normal","fast","big","special","explosive","mogomogo"];if(value==="normalExplosive")return["normal","explosive"];const m=customModes.find(x=>x.id===value);return m?m.types.slice():[value]}
+
+function getRankingModeKey(value = selectedMode) {
+  const custom = customModes.find(mode => mode.id === value);
+  if (custom) {
+    return "mix:" + [...new Set(custom.types)].sort().join("+");
+  }
+  return value;
+}
 for(const m of customModes)modeOptions.push({value:m.id,label:"MIX "+m.types.length});
 
 function createModeIconWrap(values) {
