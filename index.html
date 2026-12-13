@@ -2081,6 +2081,47 @@ function showFragmentNotice() {
   fragmentNotice.classList.add("show");
 }
 
+function playDangerBlastSound() {
+  try {
+    if (!audioContext) {
+      audioContext = new (
+        window.AudioContext || window.webkitAudioContext
+      )();
+    }
+    if (audioContext.state === "suspended") audioContext.resume();
+
+    const now = audioContext.currentTime;
+    const master = audioContext.createGain();
+    master.gain.setValueAtTime(0.72 * soundVolume, now);
+    master.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+    master.connect(audioContext.destination);
+
+    const boom = audioContext.createOscillator();
+    const boomGain = audioContext.createGain();
+    boom.type = "sawtooth";
+    boom.frequency.setValueAtTime(105, now);
+    boom.frequency.exponentialRampToValueAtTime(27, now + 0.82);
+    boomGain.gain.setValueAtTime(0.95, now);
+    boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+    boom.connect(boomGain);
+    boomGain.connect(master);
+    boom.start(now);
+    boom.stop(now + 0.86);
+
+    const crack = audioContext.createOscillator();
+    const crackGain = audioContext.createGain();
+    crack.type = "square";
+    crack.frequency.setValueAtTime(230, now);
+    crack.frequency.exponentialRampToValueAtTime(58, now + 0.19);
+    crackGain.gain.setValueAtTime(0.42, now);
+    crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    crack.connect(crackGain);
+    crackGain.connect(master);
+    crack.start(now);
+    crack.stop(now + 0.21);
+  } catch (error) {}
+}
+
 function playExplosionSound() {
   try {
     if (!audioContext) {
@@ -2954,6 +2995,7 @@ function checkSpecialCollision() {
 }
 
 function createDangerBlast(x, y, targetCol, targetRow) {
+  playDangerBlastSound();
   const g = getLayout();
   const radius = Math.min(g.cellWidth * 3, g.cellHeight * 3) / 2;
   const smoke = [];
