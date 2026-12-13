@@ -1911,7 +1911,7 @@ if(localStorage.getItem(TEST_MODE_RESET_KEY)==="1"){
  try{localStorage.removeItem(CUSTOM_MODES_STORAGE_KEY);localStorage.removeItem(TEST_MODE_RESET_KEY);localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes))}catch{}
 }
 for(const type of unlockedMissileTypes){if(type!=="normal")modeOptions.push({value:type,label:type.toUpperCase()})}
-function getModeTypes(value){if(value==="all")return["normal","fast","big","special"];if(value==="normalExplosive")return["normal","explosive"];const m=customModes.find(x=>x.id===value);return m?m.types.slice():[value]}
+function getModeTypes(value){if(value==="all")return["normal","fast","big","special","explosive","mogomogo"];if(value==="normalExplosive")return["normal","explosive"];const m=customModes.find(x=>x.id===value);return m?m.types.slice():[value]}
 for(const m of customModes)modeOptions.push({value:m.id,label:"MIX "+m.types.length});
 
 function createModeIconWrap(values) {
@@ -1997,6 +1997,7 @@ let previousTime = 0;
 let gameElapsed = 0;
 let lastSpawnTime = 0;
 let lastSpecialSpawnTime = 0;
+let specialSpawnSchedule = [];
 let score = 0;
 let best = readBest();
 let animationId = null;
@@ -2327,20 +2328,29 @@ function render() {
   }
 }
 
-function spawnMissile() {
+function spawnMissile(forcedType = null) {
   const g = getLayout();
   const side = Math.floor(Math.random() * 4);
   const lane = Math.floor(Math.random() * SIZE);
 
-  const roll = Math.random();
   const availableTypes = getModeTypes(selectedMode).filter(type => ["normal","fast","big"].includes(type));
-  let type = selectedMode === "all" ? (roll<3/4?"normal":roll<11/12?"fast":"big") : selectedMode;
-  if (selectedMode === "normalExplosive") {
-    type = Math.random() < 0.75 ? "normal" : "explosive";
-  } else if(customModes.some(mode=>mode.id===selectedMode)){
-    const weights={normal:9,fast:2,big:1};const total=availableTypes.reduce((sum,t)=>sum+weights[t],0);let pick=Math.random()*total;
-    for(const t of availableTypes){pick-=weights[t];if(pick<0){type=t;break}}
+  let type = forcedType;
+  if (!type) {
+    if (availableTypes.length === 1) {
+      type = availableTypes[0];
+    } else if (availableTypes.includes("normal")) {
+      const roll = Math.random();
+      if (roll < 0.75) {
+        type = "normal";
+      } else {
+        const others = availableTypes.filter(t => t !== "normal");
+        type = others[Math.floor(Math.random() * others.length)];
+      }
+    } else if (availableTypes.length > 1) {
+      type = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+    }
   }
+  if (!type) return;
 
   const m = {
     type,
@@ -3843,13 +3853,30 @@ function gameLoop(now) {
     stopSlowMotionSound();
   }
 
-  const activeModeTypes=getModeTypes(selectedMode);
-  const isCustomMode=customModes.some(mode=>mode.id===selectedMode);
-  const hasStandardMissiles=activeModeTypes.some(type=>["normal","fast","big","explosive"].includes(type));
-  if((selectedMode==="all"||(isCustomMode&&activeModeTypes.includes("special")))&&now-lastSpecialSpawnTime>=5000){spawnSpecialMissile();lastSpecialSpawnTime=now}
-  if(selectedMode==="special"&&now-lastSpecialSpawnTime>=spawnInterval){spawnSpecialMissile();lastSpecialSpawnTime=now}
-  if((selectedMode==="mogomogo"||(isCustomMode&&activeModeTypes.includes("mogomogo")))&&now-lastMogomogoSpawnTime>=4200){spawnMogomogo();lastMogomogoSpawnTime=now}
-  if(hasStandardMissiles&&now-lastSpawnTime>=spawnInterval){spawnMissile();if(selectedMode==="all"&&Math.random()<1/30)spawnSpecialMissile();lastSpawnTime=now}
+  const activeModeTypes = getModeTypes(selectedMode);
+  const normalTypes = activeModeTypes.filter(type => ["normal","fast","big"].includes(type));
+  const specialTypes = activeModeTypes.filter(type => ["special","explosive","mogomogo"].includes(type));
+
+  if (normalTypes.length > 0 && now - lastSpawnTime >= spawnInterval) {
+    spawnMissile();
+    for (const type of specialTypes) {
+      if (Math.random() < 1 / 40) {
+        if (type === "special") spawnSpecialMissile();
+        else if (type === "explosive") spawnMissile("explosive");
+        else if (type === "mogomogo") spawnMogomogo();
+      }
+    }
+    lastSpawnTime = now;
+  }
+
+  for (const entry of specialSpawnSchedule) {
+    if (now >= entry.nextSpawn) {
+      if (entry.type === "special") spawnSpecialMissile();
+      else if (entry.type === "explosive") spawnMissile("explosive");
+      else if (entry.type === "mogomogo") spawnMogomogo();
+      entry.nextSpawn += 5000;
+    }
+  }
   const g = getLayout();
   const remaining = [];
 
@@ -3997,6 +4024,11 @@ lastFlamePoint = { x: player.x, y: player.y };
   lastSpawnTime = startTime;
   lastSpecialSpawnTime = startTime;
   lastMogomogoSpawnTime = startTime;
+  const scheduledSpecialTypes = getModeTypes(selectedMode).filter(type => ["special","explosive","mogomogo"].includes(type));
+  specialSpawnSchedule = scheduledSpecialTypes.map((type, index) => ({
+    type,
+    nextSpawn: startTime + index * (5000 / scheduledSpecialTypes.length)
+  }));
 
   scoreElement.textContent = "0";
   timeElement.textContent = "0.0";
