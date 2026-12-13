@@ -3067,7 +3067,7 @@ function drawDangerBlastEffect(context, effect, now) {
   }
 
   const coreProgress = Math.min(1, elapsed / 390);
-  const coreRadius = radius * (0.84 - 0.16 * easeExplosion(coreProgress));
+  const coreRadius = radius * (0.92 - 0.16 * easeExplosion(coreProgress));
   const core = context.createRadialGradient(
     effect.x - radius * 0.08, effect.y - radius * 0.1, radius * 0.025,
     effect.x, effect.y, coreRadius
