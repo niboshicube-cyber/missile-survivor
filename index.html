@@ -1496,13 +1496,7 @@ function getPlayerName() {
 }
 
 function hasPlayedBefore() {
-  if (getPlayerName()) return true;
-
-  try {
-    return localStorage.getItem(ONBOARDING_KEY) === "true";
-  } catch {
-    return false;
-  }
+  return Boolean(getPlayerName());
 }
 
 function savePlayerName() {
