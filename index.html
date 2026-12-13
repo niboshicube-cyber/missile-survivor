@@ -2328,7 +2328,7 @@ function render() {
   }
 }
 
-function spawnMissile(forcedType = null) {
+function spawnMissile(forcedType = null, movementFactor = 1) {
   const g = getLayout();
   const side = Math.floor(Math.random() * 4);
   const lane = Math.floor(Math.random() * SIZE);
@@ -2437,10 +2437,18 @@ function spawnMissile(forcedType = null) {
       m.targetCol = lane;
       m.targetRow = targetIndex;
     }
+
+    const distanceToTarget = Math.hypot(m.targetX - m.x, m.targetY - m.y);
+    const requiredDistance = m.speed * movementFactor * 0.72;
+    const extraDistance = Math.max(0, requiredDistance - distanceToTarget);
+    if (extraDistance > 0) {
+      m.x -= Math.sign(m.vx) * extraDistance;
+      m.y -= Math.sign(m.vy) * extraDistance;
+    }
+
     m.beepCount = 0;
     m.flashUntil = 0;
     m.secondFlashAt = 0;
-    m.detonateAt = 0;
     m.warningAudioNodes = [];
   }
 
@@ -3955,7 +3963,7 @@ function gameLoop(now) {
     if (now - lastSpawnTime >= spawnInterval) {
       const type = specialTypes[0];
       if (type === "special") spawnSpecialMissile();
-      else if (type === "explosive") spawnMissile("explosive");
+      else if (type === "explosive") spawnMissile("explosive", speedFactor);
       else if (type === "mogomogo") spawnMogomogo();
       lastSpawnTime = now;
     }
@@ -3965,7 +3973,7 @@ function gameLoop(now) {
       for (const type of specialTypes) {
         if (Math.random() < 1 / 40) {
           if (type === "special") spawnSpecialMissile();
-          else if (type === "explosive") spawnMissile("explosive");
+          else if (type === "explosive") spawnMissile("explosive", speedFactor);
           else if (type === "mogomogo") spawnMogomogo();
         }
       }
@@ -3976,7 +3984,7 @@ function gameLoop(now) {
   for (const entry of specialSpawnSchedule) {
     if (now >= entry.nextSpawn) {
       if (entry.type === "special") spawnSpecialMissile();
-      else if (entry.type === "explosive") spawnMissile("explosive");
+      else if (entry.type === "explosive") spawnMissile("explosive", speedFactor);
       else if (entry.type === "mogomogo") spawnMogomogo();
       entry.nextSpawn += 5000;
     }
@@ -4013,7 +4021,6 @@ function gameLoop(now) {
         m.warningAudioNodes = playExplosiveWarningSequence();
         m.flashUntil = now + 125;
         m.secondFlashAt = now + 360;
-        m.detonateAt = now + 0.72;
         m.beepCount = 2;
       }
       if (m.secondFlashAt > 0 && now >= m.secondFlashAt) {
@@ -4025,10 +4032,6 @@ function gameLoop(now) {
       if (travelDistance >= distance) {
         m.x = m.targetX;
         m.y = m.targetY;
-        if (m.detonateAt > 0 && now < m.detonateAt) {
-          remaining.push(m);
-          continue;
-        }
         cancelExplosiveWarningSound(m);
         m.element.remove();
         if (createDangerBlast(m.x, m.y, m.targetCol, m.targetRow)) return;
