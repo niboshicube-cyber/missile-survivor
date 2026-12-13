@@ -2440,6 +2440,7 @@ function spawnMissile(forcedType = null) {
     m.beepCount = 0;
     m.flashUntil = 0;
     m.secondFlashAt = 0;
+    m.detonateAt = 0;
     m.warningAudioNodes = [];
   }
 
@@ -4012,6 +4013,7 @@ function gameLoop(now) {
         m.warningAudioNodes = playExplosiveWarningSequence();
         m.flashUntil = now + 125;
         m.secondFlashAt = now + 360;
+        m.detonateAt = now + 0.72;
         m.beepCount = 2;
       }
       if (m.secondFlashAt > 0 && now >= m.secondFlashAt) {
@@ -4023,8 +4025,12 @@ function gameLoop(now) {
       if (travelDistance >= distance) {
         m.x = m.targetX;
         m.y = m.targetY;
+        if (m.detonateAt > 0 && now < m.detonateAt) {
+          remaining.push(m);
+          continue;
+        }
         cancelExplosiveWarningSound(m);
-      m.element.remove();
+        m.element.remove();
         if (createDangerBlast(m.x, m.y, m.targetCol, m.targetRow)) return;
         continue;
       }
