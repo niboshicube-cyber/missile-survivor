@@ -3898,7 +3898,7 @@ function gameLoop(now) {
   const singleSpecialMode = normalTypes.length === 0 && specialTypes.length === 1;
 
   if (singleSpecialMode) {
-    if (now - startTime >= 5000 && now - lastSpawnTime >= spawnInterval) {
+    if (now - lastSpawnTime >= spawnInterval) {
       const type = specialTypes[0];
       if (type === "special") spawnSpecialMissile();
       else if (type === "explosive") spawnMissile("explosive");
