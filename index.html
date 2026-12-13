@@ -2202,27 +2202,43 @@ function playExplosionSound() {
     const layers = [
       {
         type: "sawtooth",
-        startFrequency: 145,
-        endFrequency: 42,
-        duration: 0.24,
-        peak: 0.42,
+        startFrequency: 1850,
+        endFrequency: 620,
+        duration: 0.22,
+        peak: 0.28,
         delay: 0
+      },
+      {
+        type: "sawtooth",
+        startFrequency: 2480,
+        endFrequency: 920,
+        duration: 0.17,
+        peak: 0.19,
+        delay: 0.004
       },
       {
         type: "triangle",
-        startFrequency: 520,
-        endFrequency: 115,
-        duration: 0.16,
-        peak: 0.19,
-        delay: 0
+        startFrequency: 3400,
+        endFrequency: 1450,
+        duration: 0.095,
+        peak: 0.16,
+        delay: 0.006
       },
       {
         type: "square",
-        startFrequency: 1180,
-        endFrequency: 390,
-        duration: 0.075,
-        peak: 0.075,
-        delay: 0.008
+        startFrequency: 1250,
+        endFrequency: 760,
+        duration: 0.12,
+        peak: 0.055,
+        delay: 0.012
+      },
+      {
+        type: "triangle",
+        startFrequency: 260,
+        endFrequency: 125,
+        duration: 0.19,
+        peak: 0.045,
+        delay: 0
       }
     ];
 
@@ -2241,7 +2257,7 @@ function playExplosionSound() {
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.linearRampToValueAtTime(
         layer.peak * soundVolume,
-        start + 0.006
+        start + 0.004
       );
       gain.gain.exponentialRampToValueAtTime(
         0.0001,
