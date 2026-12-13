@@ -3898,11 +3898,13 @@ function gameLoop(now) {
 
   if (normalTypes.length > 0 && now - lastSpawnTime >= spawnInterval) {
     spawnMissile();
-    for (const type of specialTypes) {
-      if (Math.random() < 1 / 40) {
-        if (type === "special") spawnSpecialMissile();
-        else if (type === "explosive") spawnMissile("explosive");
-        else if (type === "mogomogo") spawnMogomogo();
+    if (now - startTime >= 5000) {
+      for (const type of specialTypes) {
+        if (Math.random() < 1 / 40) {
+          if (type === "special") spawnSpecialMissile();
+          else if (type === "explosive") spawnMissile("explosive");
+          else if (type === "mogomogo") spawnMogomogo();
+        }
       }
     }
     lastSpawnTime = now;
@@ -4066,7 +4068,7 @@ lastFlamePoint = { x: player.x, y: player.y };
   const scheduledSpecialTypes = getModeTypes(selectedMode).filter(type => ["special","explosive","mogomogo"].includes(type));
   specialSpawnSchedule = scheduledSpecialTypes.map((type, index) => ({
     type,
-    nextSpawn: startTime + index * (5000 / scheduledSpecialTypes.length)
+    nextSpawn: startTime + 5000 + index * (5000 / scheduledSpecialTypes.length)
   }));
 
   scoreElement.textContent = "0";
