@@ -1499,11 +1499,7 @@ function hasPlayedBefore() {
   if (getPlayerName()) return true;
 
   try {
-    if (localStorage.getItem(ONBOARDING_KEY) === "true") return true;
-    return Object.keys(localStorage).some(key =>
-      key.startsWith("missileSurvivorBest_") ||
-      key === "missileSurvivorSpaceFragments"
-    );
+    return localStorage.getItem(ONBOARDING_KEY) === "true";
   } catch {
     return false;
   }
