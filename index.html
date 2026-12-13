@@ -720,7 +720,7 @@ body.slow-motion .cell {
   justify-content: flex-start;
   min-width: 0;
   color: #e4edfa;
-  z-index: 30;
+  z-index: 1000;
 }
 
 .mode-trigger {
@@ -811,7 +811,7 @@ body.slow-motion .cell {
 .mode-icon-beam { filter: drop-shadow(0 0 3px rgba(255, 220, 35, .75)) drop-shadow(0 0 6px rgba(255, 205, 20, .5)); }
 .mode-icon-danger { transform: scale(.5); filter: drop-shadow(0 0 3px #ff7a20) drop-shadow(0 0 5px rgba(255,130,35,.75)); }
 
-.mode-options-list {
+ .mode-options-list {
   position: absolute;
   top: calc(100% + 7px);
   left: 41px;
@@ -827,10 +827,49 @@ body.slow-motion .cell {
   border-radius: 10px;
   background: #202b3d;
   box-shadow: 0 10px 26px rgba(0, 0, 0, .42);
-  z-index: 50;
+  z-index: 1001;
 }
 
 .mode-menu.open .mode-options-list { display: flex; }
+
+.mode-options-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  padding: 0 3px;
+}
+
+.mode-page-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255,255,255,.1);
+  color: #e4edfa;
+  cursor: pointer;
+}
+
+.mode-page-button:disabled { opacity: .28; cursor: default; }
+.mode-page-chevron {
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+.mode-page-button.previous .mode-page-chevron { transform: rotate(135deg) translate(-1px,-1px); }
+.mode-page-button.next .mode-page-chevron { transform: rotate(-45deg) translate(-1px,-1px); }
+.mode-page-indicator {
+  color: #aebed3;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+.mode-options-items { display: flex; flex-direction: column; gap: 3px; }
 
 .mode-option {
   display: flex;
@@ -1264,7 +1303,14 @@ html.game-running .game {
         <span class="mode-divider" aria-hidden="true"></span>
         <span class="mode-current" id="modeCurrent" aria-label="ALL"></span>
       </button>
-      <div class="mode-options-list" id="modeOptionsList" role="menu" aria-label="モード一覧"></div>
+      <div class="mode-options-list" id="modeOptionsList" role="menu" aria-label="モード一覧">
+        <div class="mode-options-pager">
+          <button class="mode-page-button previous" id="modePagePrevious" type="button" aria-label="前の6モード"><span class="mode-page-chevron" aria-hidden="true"></span></button>
+          <span class="mode-page-indicator" id="modePageIndicator"></span>
+          <button class="mode-page-button next" id="modePageNext" type="button" aria-label="次の6モード"><span class="mode-page-chevron" aria-hidden="true"></span></button>
+        </div>
+        <div class="mode-options-items" id="modeOptionsItems"></div>
+      </div>
     </div>
     <button id="rankingOpen" class="ranking-icon-button" type="button" aria-label="オンラインランキング" title="オンラインランキング">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1896,6 +1942,12 @@ modeIllustrations.mogomogo = "data:image/svg+xml," + encodeURIComponent(
 
 const modeTrigger = document.getElementById("modeTrigger");
 const modeOptionsList = document.getElementById("modeOptionsList");
+const modeOptionsItems = document.getElementById("modeOptionsItems");
+const modePagePrevious = document.getElementById("modePagePrevious");
+const modePageNext = document.getElementById("modePageNext");
+const modePageIndicator = document.getElementById("modePageIndicator");
+let modePageIndex = 0;
+const MODES_PER_PAGE = 6;
 
 const CUSTOM_MODES_STORAGE_KEY="missileSurvivorDevelopedModes";
 const UNLOCKED_TYPES_STORAGE_KEY="missileSurvivorUnlockedMissileTypes";
@@ -1945,19 +1997,24 @@ function renderModeIllustrations() {
   modeCurrent.setAttribute("aria-label", current.label);
   modeCurrent.appendChild(createModeIconWrap(values));
 
-  modeOptionsList.replaceChildren();
-  for (const mode of modeOptions) {
+  const pageCount = Math.max(1, Math.ceil(modeOptions.length / MODES_PER_PAGE));
+  modePageIndex = Math.min(modePageIndex, pageCount - 1);
+  modePagePrevious.disabled = modePageIndex === 0;
+  modePageNext.disabled = modePageIndex >= pageCount - 1;
+  modePagePrevious.hidden = pageCount <= 1;
+  modePageNext.hidden = pageCount <= 1;
+  modePageIndicator.textContent = pageCount > 1 ? (modePageIndex + 1) + " / " + pageCount : "";
+
+  modeOptionsItems.replaceChildren();
+  const visibleModes = modeOptions.slice(modePageIndex * MODES_PER_PAGE, (modePageIndex + 1) * MODES_PER_PAGE);
+  for (const mode of visibleModes) {
     const option = document.createElement("button");
     option.type = "button";
     option.className = "mode-option" + (mode.value === selectedMode ? " selected" : "");
     option.setAttribute("role", "menuitem");
     option.setAttribute("aria-label", mode.label);
     option.setAttribute("aria-checked", String(mode.value === selectedMode));
-
-    const optionValues = getModeTypes(mode.value);
-
-    option.appendChild(createModeIconWrap(optionValues));
-
+    option.appendChild(createModeIconWrap(getModeTypes(mode.value)));
     option.addEventListener("click", () => {
       if (running) return;
       selectedMode = mode.value;
@@ -1967,11 +2024,26 @@ function renderModeIllustrations() {
       bestElement.textContent = best;
       loadOnlineRanking();
     });
-
-    modeOptionsList.appendChild(option);
+    modeOptionsItems.appendChild(option);
   }
 }
 
+modePagePrevious.addEventListener("click", event => {
+  event.stopPropagation();
+  if (modePageIndex > 0) {
+    modePageIndex--;
+    renderModeIllustrations();
+  }
+});
+
+modePageNext.addEventListener("click", event => {
+  event.stopPropagation();
+  const pageCount = Math.ceil(modeOptions.length / MODES_PER_PAGE);
+  if (modePageIndex < pageCount - 1) {
+    modePageIndex++;
+    renderModeIllustrations();
+  }
+});
 modeTrigger.addEventListener("click", () => {
   if (running) return;
   const isOpen = modeMenu.classList.toggle("open");
