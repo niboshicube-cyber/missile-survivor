@@ -2084,58 +2084,39 @@ function playSpecialDefeatSound() {
     if (audioContext.state === "suspended") audioContext.resume();
 
     const now = audioContext.currentTime;
-    const notes = [783.99, 987.77, 1174.66, 1567.98];
-    const starts = [0, 0.075, 0.15, 0.225];
+    const notes = [
+      { frequency: 1320, start: 0, duration: 0.105, peak: 0.105 },
+      { frequency: 1980, start: 0.052, duration: 0.145, peak: 0.13 }
+    ];
 
-    notes.forEach((frequency, index) => {
+    notes.forEach(note => {
       const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
-      const start = now + starts[index];
-      const duration = index === 3 ? 0.42 : 0.29;
+      const start = now + note.start;
 
-      oscillator.type = index === 3 ? "sine" : "triangle";
-      oscillator.frequency.setValueAtTime(frequency, start);
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(note.frequency * 0.94, start);
+      oscillator.frequency.exponentialRampToValueAtTime(
+        note.frequency,
+        start + 0.035
+      );
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.linearRampToValueAtTime(
-        (index === 3 ? 0.19 : 0.14) * soundVolume,
-        start + 0.012
+        note.peak * soundVolume,
+        start + 0.008
       );
       gain.gain.exponentialRampToValueAtTime(
         0.0001,
-        start + duration
+        start + note.duration
       );
 
       oscillator.connect(gain);
       gain.connect(audioContext.destination);
       oscillator.start(start);
-      oscillator.stop(start + duration);
+      oscillator.stop(start + note.duration);
     });
-
-    const sparkle = audioContext.createOscillator();
-    const sparkleGain = audioContext.createGain();
-    const sparkleStart = now + 0.25;
-    sparkle.type = "sine";
-    sparkle.frequency.setValueAtTime(2349.32, sparkleStart);
-    sparkle.frequency.exponentialRampToValueAtTime(
-      1760,
-      sparkleStart + 0.22
-    );
-    sparkleGain.gain.setValueAtTime(0.0001, sparkleStart);
-    sparkleGain.gain.linearRampToValueAtTime(
-      0.075 * soundVolume,
-      sparkleStart + 0.01
-    );
-    sparkleGain.gain.exponentialRampToValueAtTime(
-      0.0001,
-      sparkleStart + 0.24
-    );
-    sparkle.connect(sparkleGain);
-    sparkleGain.connect(audioContext.destination);
-    sparkle.start(sparkleStart);
-    sparkle.stop(sparkleStart + 0.25);
   } catch (error) {}
 }
-
 function awardMissileFragments(type, x, y) {
   const isSpecial = ["special", "explosive", "mogomogo"].includes(type);
   const amount = type === "explosive" || type === "big" || type === "special"
