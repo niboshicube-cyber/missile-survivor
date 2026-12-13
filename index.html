@@ -3125,7 +3125,6 @@ function getCollidingMissile() {
   const bottom = top + g.cellHeight - 10;
 
   return missiles.find(m => {
-    if (m.type === "explosive") return false;
     const vertical = m.angle === 90 || m.angle === -90;
     const w = vertical ? m.h : m.w;
     const h = vertical ? m.w : m.h;
