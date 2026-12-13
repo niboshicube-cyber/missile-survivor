@@ -3895,8 +3895,17 @@ function gameLoop(now) {
   const activeModeTypes = getModeTypes(selectedMode);
   const normalTypes = activeModeTypes.filter(type => ["normal","fast","big"].includes(type));
   const specialTypes = activeModeTypes.filter(type => ["special","explosive","mogomogo"].includes(type));
+  const singleSpecialMode = normalTypes.length === 0 && specialTypes.length === 1;
 
-  if (normalTypes.length > 0 && now - lastSpawnTime >= spawnInterval) {
+  if (singleSpecialMode) {
+    if (now - startTime >= 5000 && now - lastSpawnTime >= spawnInterval) {
+      const type = specialTypes[0];
+      if (type === "special") spawnSpecialMissile();
+      else if (type === "explosive") spawnMissile("explosive");
+      else if (type === "mogomogo") spawnMogomogo();
+      lastSpawnTime = now;
+    }
+  } else if (normalTypes.length > 0 && now - lastSpawnTime >= spawnInterval) {
     spawnMissile();
     if (now - startTime >= 5000) {
       for (const type of specialTypes) {
@@ -4065,8 +4074,11 @@ lastFlamePoint = { x: player.x, y: player.y };
   lastSpawnTime = startTime;
   lastSpecialSpawnTime = startTime;
   lastMogomogoSpawnTime = startTime;
-  const scheduledSpecialTypes = getModeTypes(selectedMode).filter(type => ["special","explosive","mogomogo"].includes(type));
-  specialSpawnSchedule = scheduledSpecialTypes.map((type, index) => ({
+  const startModeTypes = getModeTypes(selectedMode);
+  const startNormalTypes = startModeTypes.filter(type => ["normal","fast","big"].includes(type));
+  const scheduledSpecialTypes = startModeTypes.filter(type => ["special","explosive","mogomogo"].includes(type));
+  const singleSpecialMode = startNormalTypes.length === 0 && scheduledSpecialTypes.length === 1;
+  specialSpawnSchedule = (singleSpecialMode ? [] : scheduledSpecialTypes).map((type, index) => ({
     type,
     nextSpawn: startTime + 5000 + index * (5000 / scheduledSpecialTypes.length)
   }));
