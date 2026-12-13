@@ -462,7 +462,7 @@ body.slow-motion .flame-trail {
 @keyframes labUnlockCardPop{0%{opacity:.2;transform:translateY(22px) scale(.55)}55%{opacity:1;transform:translateY(-5px) scale(1.09)}75%{transform:translateY(2px) scale(.97)}100%{transform:translateY(0) scale(1)}}
 @keyframes labUnlockIconPop{0%{transform:scale(.2) rotate(-24deg)}55%{transform:scale(1.35) rotate(9deg)}78%{transform:scale(.92) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.lab-unlocked-card.lab-unlock-pop,.lab-unlock-pop .mode-icon-wrap{animation:none}}
-#labTestResetButton{display:block;width:100%;margin-top:13px;padding:10px 12px;border:1px solid #8c5360;border-radius:8px;background:rgba(100,39,53,.25);color:#e6a9b4;font-size:10px;font-weight:700;letter-spacing:.2px;cursor:pointer}#labTestResetButton:active{background:rgba(130,48,66,.42)}.lab-unlocked-card .mode-icon-wrap{height:38px;padding:3px 4px;gap:1px;background:rgba(255,255,255,.09)}.lab-unlocked-card .mode-icon,.lab-unlocked-card .mode-icon.single{width:25px;height:25px;flex-basis:25px}.lab-unlocked-card .lab-mode-info{min-width:0;flex:1}.lab-unlocked-card strong{display:block;color:#edf5ff;font-size:11px}.lab-unlocked-card small{display:block;margin-top:2px;color:#8fa8c8;font-size:8px}.lab-empty-state{padding:17px 10px;border:1px dashed #405775;border-radius:9px;color:#8fa5c2;font-size:10px;line-height:1.8;text-align:center}
+#labTestResetButton{display:block;width:100%;margin-top:13px;padding:10px 12px;border:1px solid #8c5360;border-radius:8px;background:rgba(100,39,53,.25);color:#e6a9b4;font-size:10px;font-weight:700;letter-spacing:.2px;cursor:pointer}#labTestResetButton:active{background:rgba(130,48,66,.42)}.lab-unlocked-card .mode-icon-wrap{height:38px;padding:3px 4px;gap:1px;background:rgba(255,255,255,.09)}.lab-unlocked-card .mode-icon-tile{width:25px;height:25px;flex-basis:25px}.lab-unlocked-card .mode-icon,.lab-unlocked-card .mode-icon.single{width:25px;height:25px;flex-basis:25px}.lab-unlocked-card .lab-mode-info{min-width:0;flex:1}.lab-unlocked-card strong{display:block;color:#edf5ff;font-size:11px}.lab-unlocked-card small{display:block;margin-top:2px;color:#8fa8c8;font-size:8px}.lab-empty-state{padding:17px 10px;border:1px dashed #405775;border-radius:9px;color:#8fa5c2;font-size:10px;line-height:1.8;text-align:center}
 .game.lab-active > :not(#bottomNav):not(#onlineRanking):not(#labScreen){display:none!important}
 #bottomNav {
   display:flex;
@@ -783,18 +783,33 @@ body.slow-motion .cell {
   background: rgba(255, 255, 255, .14);
 }
 
+.mode-icon-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 31px;
+  width: 31px;
+  height: 31px;
+  overflow: visible;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .16);
+}
 .mode-icon {
   display: block;
   width: 31px;
   height: 31px;
   flex: 0 0 31px;
+  padding: 0;
   object-fit: contain;
   object-position: center center;
+  background: transparent;
+  transform: scale(1);
+  transform-origin: center center;
 }
-
 .mode-icon.single { width: 31px; height: 31px; flex-basis: 31px; }
+.mode-icon-big { transform: scale(.78); }
 .mode-icon-beam { filter: drop-shadow(0 0 3px rgba(255, 220, 35, .75)) drop-shadow(0 0 6px rgba(255, 205, 20, .5)); }
-.mode-icon-danger { width:31px;height:31px;flex-basis:31px;filter:drop-shadow(0 0 3px #ff7a20) drop-shadow(0 0 5px rgba(255,130,35,.75)); }
+.mode-icon-danger { filter: drop-shadow(0 0 3px #ff7a20) drop-shadow(0 0 5px rgba(255,130,35,.75)); }
 
 .mode-options-list {
   position: absolute;
@@ -866,33 +881,19 @@ body.slow-motion .cell {
   box-shadow: inset 0 0 0 1px rgba(173, 212, 255, .55);
 }
 
-.mode-option .mode-icon,
-.mode-option .mode-icon.single {
+.mode-option .mode-icon-tile {
+  flex-basis: 31px;
   width: 31px;
   height: 31px;
-  flex: 0 0 31px;
 }
 .mode-option .mode-icon,
-.mode-option .mode-icon.single {
-  box-sizing: border-box;
-  padding: 4px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, .16);
-}
-.mode-icon-wrap .mode-icon,
+.mode-option .mode-icon.single,
 .mode-option .mode-icon-wrap .mode-icon {
   width: 31px !important;
   height: 31px !important;
   flex: 0 0 31px !important;
-  box-sizing: border-box;
-  padding: 4px;
-}
-.mode-icon-wrap .mode-icon-danger,
-.mode-option .mode-icon-wrap .mode-icon-danger {
-  width: 31px !important;
-  height: 31px !important;
-  flex: 0 0 31px !important;
-  padding: 4px !important;
+  padding: 0 !important;
+  background: transparent !important;
 }
 
 .mode-menu.disabled {
@@ -1917,12 +1918,15 @@ function createModeIconWrap(values) {
   const wrapper = document.createElement("span");
   wrapper.className = "mode-icon-wrap";
   for (const value of values) {
+    const tile = document.createElement("span");
+    tile.className = "mode-icon-tile";
     const img = document.createElement("img");
-    img.className = "mode-icon" + (values.length === 1 ? " single" : "") + (value === "special" ? " mode-icon-beam" : "") + (value === "explosive" ? " mode-icon-danger" : "");
+    img.className = "mode-icon mode-icon-" + value + (values.length === 1 ? " single" : "") + (value === "special" ? " mode-icon-beam" : "") + (value === "explosive" ? " mode-icon-danger" : "");
     img.src = modeIllustrations[value];
     img.alt = "";
     img.draggable = false;
-    wrapper.appendChild(img);
+    tile.appendChild(img);
+    wrapper.appendChild(tile);
   }
   return wrapper;
 }
