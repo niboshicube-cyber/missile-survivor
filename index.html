@@ -4666,9 +4666,10 @@ let starLastFrame = 0;
 
 function createStar(rect) {
   const speed = 8 + Math.random() * 32;
+  const fromRight = Math.random() < 0.5;
   return {
-    x: Math.random() * rect.width,
-    y: Math.random() * rect.height,
+    x: fromRight ? rect.width + 4 : Math.random() * rect.width,
+    y: fromRight ? Math.random() * rect.height : -4,
     size: 0.4 + Math.random() * 1.5,
     vx: -speed,
     vy: speed * 0.35,
@@ -4707,8 +4708,7 @@ function animateStarfield(now) {
     star.x += star.vx * dt;
     star.y += star.vy * dt;
 
-    if (star.x < -3 || star.x > rect.width + 3 ||
-        star.y < -3 || star.y > rect.height + 3) {
+    if (star.x < -3 || star.y > rect.height + 3) {
       stars[i] = createStar(rect);
       continue;
     }
