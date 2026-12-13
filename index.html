@@ -4793,5 +4793,76 @@ window.addEventListener('keydown',e=>{if(!tutorialOverlay.classList.contains('op
 if (!hasPlayedBefore()) openTutorial();
 
 </script>
+<script>
+(function () {
+  function showFirstVisitTutorial() {
+    let playerName = "";
+    try {
+      playerName = localStorage.getItem("missileSurvivorPlayerName") || "";
+    } catch {}
+    if (playerName) return;
+
+    const overlay = document.getElementById("tutorialOverlay");
+    if (!overlay) return;
+
+    if (typeof window.openTutorial === "function") {
+      window.openTutorial();
+      return;
+    }
+
+    const title = document.getElementById("tutorialTitle");
+    const text = document.getElementById("tutorialText");
+    const count = document.getElementById("tutorialCount");
+    const visual = document.getElementById("tutorialVisual");
+    const next = document.getElementById("tutorialNext");
+    const prev = document.getElementById("tutorialPrev");
+    if (!title || !text || !count || !visual || !next || !prev) {
+      overlay.classList.add("open");
+      return;
+    }
+
+    const pages = [
+      ["ゲームの目的", "四角い宇宙船「サバイバー」を動かしてミサイルから逃げ続けよう！パソコンなら十字キーかWASD、スマホならフリックで1マスずつ移動するよ。"],
+      ["炎で攻撃", "サバイバーが移動するたび炎を後ろから噴射！ミサイルを炎に当てると爆発させられるよ。"],
+      ["電磁波攻撃", "ゲージが満タンになると、危険なときに時間がゆっくりになり電磁波攻撃を使えるよ。"],
+      ["いろんなミサイル", "速いミサイルや大きいミサイル、ビームを撃ってくるミサイルもいるよ。"],
+      ["オンラインランキング", "ゲームオーバーになるとスコアが記録されるよ。ランキングボタンから確認できるよ。"]
+    ];
+    let page = 0;
+
+    function render() {
+      title.textContent = pages[page][0];
+      text.textContent = pages[page][1];
+      count.textContent = (page + 1) + " / 5";
+      visual.innerHTML = "";
+      prev.disabled = page === 0;
+      next.textContent = page === 4 ? "ゲームに戻る" : "次へ";
+    }
+
+    function closeAndRegister() {
+      overlay.classList.remove("open");
+      document.body.style.overflow = "";
+      const registration = document.getElementById("registrationOverlay");
+      const input = document.getElementById("registrationName");
+      if (registration) registration.classList.add("open");
+      if (input) input.focus();
+    }
+
+    prev.onclick = function () {
+      if (page > 0) { page--; render(); }
+    };
+    next.onclick = function () {
+      if (page === 4) closeAndRegister();
+      else { page++; render(); }
+    };
+
+    render();
+    overlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  window.addEventListener("load", showFirstVisitTutorial);
+})();
+</script>
 </body>
 </html>
