@@ -519,6 +519,7 @@ body.slow-motion .flame-trail {
   .mode-icon { width: 27px; height: 27px; flex-basis: 27px; }
   .mode-icon.single { width: 30px; height: 30px; flex-basis: 30px; }
   .top-controls .settings-icon-button { flex-basis:38px;width:38px;height:38px; }
+  .mode-option .mode-icon-danger { width:18px !important;height:18px !important;flex-basis:18px !important; }
 }
 
 @media (min-width: 600px) {
@@ -799,56 +800,6 @@ body.slow-motion .cell {
 .mode-icon.single { width: 31px; height: 31px; flex-basis: 31px; }
 .mode-icon-beam { filter: drop-shadow(0 0 3px rgba(255, 220, 35, .75)) drop-shadow(0 0 6px rgba(255, 205, 20, .5)); }
 .mode-icon-danger { width:18px;height:18px;flex-basis:18px;filter:drop-shadow(0 0 3px #ff7a20) drop-shadow(0 0 5px rgba(255,130,35,.75)); }
-.mode-icon-combo-normal-fast,
-.mode-icon-combo-normal-big {
-  position: relative;
-  width: 76px;
-  height: 76px;
-  padding: 5px;
-  gap: 2px;
-  border: 2px solid rgba(153, 211, 255, .9);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%, rgba(79, 139, 204, .5), rgba(24, 43, 70, .96) 72%);
-  box-shadow: 0 0 0 3px rgba(91, 164, 235, .16), 0 0 12px rgba(83, 176, 255, .65), inset 0 0 12px rgba(133, 205, 255, .24);
-}
-.mode-icon-combo-normal-fast::before,
-.mode-icon-combo-normal-big::before {
-  content: "";
-  position: absolute;
-  inset: -9px;
-  border-radius: 50%;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 1.5px 6px at 17% 22%, #fff 45%, transparent 75%),
-    radial-gradient(ellipse 1.5px 6px at 83% 24%, #ffe99a 45%, transparent 75%),
-    radial-gradient(ellipse 1.5px 6px at 12% 72%, #8eeaff 45%, transparent 75%),
-    radial-gradient(ellipse 1.5px 6px at 88% 76%, #fff 45%, transparent 75%),
-    radial-gradient(circle 2px at 30% 5%, #fff 45%, transparent 75%),
-    radial-gradient(circle 2px at 70% 95%, #ffd36a 45%, transparent 75%);
-  filter: drop-shadow(0 0 3px #8bdcff);
-  opacity: .95;
-}
-.mode-icon-combo-normal-fast::after,
-.mode-icon-combo-normal-big::after {
-  content: "✦";
-  position: absolute;
-  top: -8px;
-  right: -4px;
-  color: #fff1ad;
-  font-size: 15px;
-  line-height: 1;
-  text-shadow: 0 0 5px #fff, 0 0 11px #64cfff;
-  pointer-events: none;
-}
-.mode-icon-combo-normal-fast .mode-icon,
-.mode-icon-combo-normal-big .mode-icon {
-  position: relative;
-  z-index: 1;
-  width: 29px;
-  height: 29px;
-  flex-basis: 29px;
-  filter: drop-shadow(0 0 3px rgba(255,255,255,.45));
-}
 
 .mode-options-list {
   position: absolute;
@@ -1948,11 +1899,6 @@ for(const m of customModes)modeOptions.push({value:m.id,label:"MIX "+m.types.len
 function createModeIconWrap(values) {
   const wrapper = document.createElement("span");
   wrapper.className = "mode-icon-wrap";
-  if (values.length === 2 && values.includes("normal") && values.includes("fast")) {
-    wrapper.classList.add("mode-icon-combo-normal-fast");
-  } else if (values.length === 2 && values.includes("normal") && values.includes("big")) {
-    wrapper.classList.add("mode-icon-combo-normal-big");
-  }
   for (const value of values) {
     const img = document.createElement("img");
     img.className = "mode-icon" + (values.length === 1 ? " single" : "") + (value === "special" ? " mode-icon-beam" : "") + (value === "explosive" ? " mode-icon-danger" : "");
@@ -3020,39 +2966,36 @@ function drawDangerBlastEffect(context, effect, now) {
   context.beginPath();
   context.arc(effect.x, effect.y, radius * 1.08, 0, Math.PI * 2);
   context.fill();
+
   context.globalAlpha = fade;
   context.shadowColor = "rgba(255,35,35,.95)";
   context.shadowBlur = effect.radius * .22;
-  const drawCore = (scale, fill, stroke, width, phase) => {
-    context.beginPath();
-    const points = 36;
-    for (let i = 0; i < points; i++) {
-      const a = Math.PI * 2 * i / points;
-      const jag = .88 + .12 * Math.sin(i * 3.7 + phase) + (i % 4 === 0 ? .07 : 0);
-      const r = radius * scale * jag;
-      const px = effect.x + Math.cos(a) * r;
-      const py = effect.y + Math.sin(a) * r;
-      if (i === 0) context.moveTo(px, py); else context.lineTo(px, py);
-    }
-    context.closePath();
-    context.fillStyle = fill;
-    context.fill();
-    context.strokeStyle = stroke;
-    context.lineWidth = width;
-    context.stroke();
-  };
   const outer = context.createRadialGradient(effect.x, effect.y, radius * .08, effect.x, effect.y, radius);
   outer.addColorStop(0, "rgba(190,20,36,.98)");
   outer.addColorStop(.48, "rgba(91,5,22,.98)");
   outer.addColorStop(.82, "rgba(20,5,13,.98)");
   outer.addColorStop(1, "rgba(5,3,8,.92)");
-  drawCore(1, outer, "rgba(5,2,7,.98)", Math.max(2, radius * .045), .3);
+  context.fillStyle = outer;
+  context.beginPath();
+  context.arc(effect.x, effect.y, radius, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "rgba(5,2,7,.98)";
+  context.lineWidth = Math.max(2, radius * .045);
+  context.stroke();
+
   const inner = context.createRadialGradient(effect.x, effect.y, 0, effect.x, effect.y, radius * .68);
   inner.addColorStop(0, "rgba(245,35,45,.98)");
   inner.addColorStop(.5, "rgba(145,8,30,.96)");
   inner.addColorStop(1, "rgba(35,4,15,0)");
-  drawCore(.68, inner, "rgba(255,65,55,.95)", Math.max(1.5, radius * .025), 1.7);
+  context.fillStyle = inner;
+  context.beginPath();
+  context.arc(effect.x, effect.y, radius * .68, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "rgba(255,65,55,.95)";
+  context.lineWidth = Math.max(1.5, radius * .025);
+  context.stroke();
   context.restore();
+
   for (const puff of effect.smoke) {
     const t = Math.max(0, Math.min(1, (elapsed - puff.delay) / 1120));
     if (t <= 0) continue;
