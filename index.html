@@ -2199,76 +2199,77 @@ function playExplosionSound() {
 
     const now = audioContext.currentTime;
 
-    const layers = [
-      {
-        type: "sawtooth",
-        startFrequency: 1850,
-        endFrequency: 620,
-        duration: 0.22,
-        peak: 0.28,
-        delay: 0
-      },
-      {
-        type: "sawtooth",
-        startFrequency: 2480,
-        endFrequency: 920,
-        duration: 0.17,
-        peak: 0.19,
-        delay: 0.004
-      },
-      {
-        type: "triangle",
-        startFrequency: 3400,
-        endFrequency: 1450,
-        duration: 0.095,
-        peak: 0.16,
-        delay: 0.006
-      },
-      {
-        type: "square",
-        startFrequency: 1250,
-        endFrequency: 760,
-        duration: 0.12,
-        peak: 0.055,
-        delay: 0.012
-      },
-      {
-        type: "triangle",
-        startFrequency: 260,
-        endFrequency: 125,
-        duration: 0.19,
-        peak: 0.045,
-        delay: 0
-      }
-    ];
+    const impact = audioContext.createOscillator();
+    const impactGain = audioContext.createGain();
+    impact.type = "sine";
+    impact.frequency.setValueAtTime(118, now);
+    impact.frequency.exponentialRampToValueAtTime(38, now + 0.32);
+    impactGain.gain.setValueAtTime(0.0001, now);
+    impactGain.gain.linearRampToValueAtTime(0.72 * soundVolume, now + 0.009);
+    impactGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+    impact.connect(impactGain);
+    impactGain.connect(audioContext.destination);
+    impact.start(now);
+    impact.stop(now + 0.35);
 
-    layers.forEach(layer => {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      const start = now + layer.delay;
+    const body = audioContext.createOscillator();
+    const bodyGain = audioContext.createGain();
+    const bodyFilter = audioContext.createBiquadFilter();
+    body.type = "sawtooth";
+    body.frequency.setValueAtTime(310, now + 0.004);
+    body.frequency.exponentialRampToValueAtTime(72, now + 0.24);
+    bodyFilter.type = "lowpass";
+    bodyFilter.frequency.setValueAtTime(1050, now);
+    bodyFilter.frequency.exponentialRampToValueAtTime(240, now + 0.25);
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.linearRampToValueAtTime(0.22 * soundVolume, now + 0.008);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+    body.connect(bodyFilter);
+    bodyFilter.connect(bodyGain);
+    bodyGain.connect(audioContext.destination);
+    body.start(now);
+    body.stop(now + 0.27);
 
-      oscillator.type = layer.type;
-      oscillator.frequency.setValueAtTime(layer.startFrequency, start);
-      oscillator.frequency.exponentialRampToValueAtTime(
-        layer.endFrequency,
-        start + layer.duration
-      );
+    const noiseLength = Math.floor(audioContext.sampleRate * 0.24);
+    const noiseBuffer = audioContext.createBuffer(
+      1,
+      noiseLength,
+      audioContext.sampleRate
+    );
+    const noiseData = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < noiseLength; i++) {
+      noiseData[i] = (Math.random() * 2 - 1) * (1 - i / noiseLength);
+    }
 
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(
-        layer.peak * soundVolume,
-        start + 0.004
-      );
-      gain.gain.exponentialRampToValueAtTime(
-        0.0001,
-        start + layer.duration
-      );
+    const noise = audioContext.createBufferSource();
+    const noiseFilter = audioContext.createBiquadFilter();
+    const noiseGain = audioContext.createGain();
+    noise.buffer = noiseBuffer;
+    noiseFilter.type = "lowpass";
+    noiseFilter.frequency.setValueAtTime(2200, now);
+    noiseFilter.frequency.exponentialRampToValueAtTime(420, now + 0.2);
+    noiseFilter.Q.setValueAtTime(0.7, now);
+    noiseGain.gain.setValueAtTime(0.0001, now);
+    noiseGain.gain.linearRampToValueAtTime(0.2 * soundVolume, now + 0.006);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(audioContext.destination);
+    noise.start(now);
+    noise.stop(now + 0.24);
 
-      oscillator.connect(gain);
-      gain.connect(audioContext.destination);
-      oscillator.start(start);
-      oscillator.stop(start + layer.duration);
-    });
+    const tail = audioContext.createOscillator();
+    const tailGain = audioContext.createGain();
+    tail.type = "triangle";
+    tail.frequency.setValueAtTime(520, now + 0.025);
+    tail.frequency.exponentialRampToValueAtTime(145, now + 0.2);
+    tailGain.gain.setValueAtTime(0.0001, now + 0.025);
+    tailGain.gain.linearRampToValueAtTime(0.075 * soundVolume, now + 0.04);
+    tailGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    tail.connect(tailGain);
+    tailGain.connect(audioContext.destination);
+    tail.start(now + 0.025);
+    tail.stop(now + 0.23);
   } catch (error) {}
 }
 
