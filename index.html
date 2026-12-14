@@ -4805,10 +4805,14 @@ function updateLabFactoryItems(now){
 }
 function animateLabFactory(now){
  const spawnInterval=900;
- if(now-labFactoryLastSpawnTime>=spawnInterval){
-  if(labFactoryTypeQueue.length===0)refillLabFactoryTypeQueue();
-  createLabFactoryItem(labFactoryTypeQueue.shift(),now);
+ const width=labFactoryItems.clientWidth;
+ const maxTravelDuration=width>0?6.4*(1+40/width)*1000:0;
+ while(now-labFactoryLastSpawnTime>=spawnInterval){
   labFactoryLastSpawnTime+=spawnInterval;
+  if(labFactoryTypeQueue.length===0)refillLabFactoryTypeQueue();
+  const type=labFactoryTypeQueue.shift();
+  const age=now-labFactoryLastSpawnTime;
+  if(age<maxTravelDuration)createLabFactoryItem(type,labFactoryLastSpawnTime);
  }
  updateLabFactoryItems(now);
  labFactoryAnimationId=requestAnimationFrame(animateLabFactory);
