@@ -476,8 +476,8 @@ body.slow-motion .flame-trail {
 .lab-factory-item .beam-square{position:relative;width:9px;height:9px;background:#ffd928;border:1px solid #fff19a;box-shadow:0 0 5px rgba(255,217,40,.7)}
 .lab-factory-item.lab-factory-beam:before{content:"";position:absolute;left:7px;right:7px;top:7px;height:4px;background:#fff36a;box-shadow:0 0 5px #fff36a,0 0 9px #ffcf33}
 .lab-factory-item.lab-factory-mogo{position:absolute;left:0;top:50%;display:flex;align-items:center;gap:0;transform:translate3d(0,-50%,0)}
-.lab-factory-item.lab-factory-mogo i{display:block;width:11px;height:11px;margin-left:-2px;border-radius:50%;background:radial-gradient(circle at 32% 27%,#c9f5a0 0%,#a9e47a 38%,#72b64c 100%);box-shadow:0 0 4px rgba(123,196,82,.4)}
-.lab-factory-item.lab-factory-mogo i:nth-child(2){width:9px;height:9px}.lab-factory-item.lab-factory-mogo i:nth-child(3){width:7px;height:7px}.lab-factory-item.lab-factory-mogo i:nth-child(4){width:5px;height:5px}
+.lab-factory-item.lab-factory-mogo i{display:block;width:8px;height:8px;margin-left:-2px;border-radius:50%;background:radial-gradient(circle at 32% 27%,#c9f5a0 0%,#a9e47a 38%,#72b64c 100%);box-shadow:0 0 4px rgba(123,196,82,.4)}
+.lab-factory-item.lab-factory-mogo i:nth-child(2){width:11px;height:11px}.lab-factory-item.lab-factory-mogo i:nth-child(3){width:14px;height:14px}.lab-factory-item.lab-factory-mogo i:nth-child(4){width:17px;height:17px}
 .lab-factory-roller{position:absolute;bottom:-8px;width:14px;height:14px;border:2px solid #e6ebef;border-radius:50%;background:#dce2e8;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .lab-factory-roller.r1{left:7%}.lab-factory-roller.r2{left:27%}.lab-factory-roller.r3{left:47%}.lab-factory-roller.r4{left:67%}.lab-factory-roller.r5{left:87%}
 @keyframes labFactoryBelt{from{transform:translateX(-50%)}to{transform:translateX(0)}}
@@ -4774,7 +4774,7 @@ function createLabFactoryItem(type,now){
   element=document.createElement("span");
   element.className="lab-factory-item lab-factory-mogo";
   for(let i=0;i<4;i++)element.appendChild(document.createElement("i"));
-  width=36;
+  width=44;
  }else{
   element=document.createElement("span");
   element.className="lab-factory-item missile "+(type==="explosive"?"danger-missile":type);
