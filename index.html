@@ -4807,8 +4807,7 @@ function updateLabFactoryItems(now){
 }
 function animateLabFactory(now){
  if(labFactoryMode!==selectedMode)resetLabFactorySchedule(now);
- const elapsed=(now-labFactoryStartTime)/1000;
- const spawnInterval=Math.max(180,600-elapsed*7);
+ const spawnInterval=8000/6;
  const types=getModeTypes(selectedMode);
  const normalTypes=types.filter(type=>["normal","fast","big"].includes(type));
  const specialTypes=types.filter(type=>["special","explosive","mogomogo"].includes(type));
