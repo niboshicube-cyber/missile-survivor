@@ -4788,7 +4788,7 @@ function createLabFactoryItem(type,now){
 }
 function updateLabFactoryItems(now){
  const width=labFactoryItems.clientWidth;
- const speed=105;
+ const speed=width/1.6;
  const remaining=[];
  for(const item of labFactoryMovingItems){
   const itemWidth=Number(item.dataset.width)||30;
