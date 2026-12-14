@@ -463,20 +463,21 @@ body.slow-motion .flame-trail {
 .lab-factory-window.one{left:12%}.lab-factory-window.two{left:43%}.lab-factory-window.three{right:12%}
 .lab-factory-label{position:absolute;top:9px;left:12px;color:#dce9f6;font-size:8px;font-weight:800;letter-spacing:1.6px}
 .lab-factory-conveyor{position:absolute;z-index:2;left:3px;right:3px;bottom:14px;height:43px;overflow:hidden;border-top:2px solid #e4e9ee;border-bottom:2px solid #8997a4;background:#aeb8c1;box-shadow:0 2px 4px rgba(0,0,0,.25)}
-.lab-factory-belt{position:absolute;inset:0;width:200%;display:flex;align-items:center;animation:labFactoryBelt 8s linear infinite}
-.lab-factory-belt-group{width:50%;height:100%;flex:0 0 50%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;justify-items:center;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(65,78,90,.28) 19px 21px,rgba(255,255,255,.28) 22px 24px)}
-.lab-factory-slot{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
-.lab-factory .missile{position:relative;left:auto;top:auto;display:block;z-index:2;flex:0 0 auto;will-change:auto;transform:none;transform-origin:center;border-radius:0 50% 50% 0;box-shadow:none}
-.lab-factory .missile.normal{width:30px;height:18px;background:#ed1472}
-.lab-factory .missile.fast{width:27px;height:9px;background:#22d3c5}
-.lab-factory .missile.big{width:35px;height:21px;background:#05070c;border:1px solid #718096}
-.lab-factory .missile.danger-missile{width:29px;height:13px;background:linear-gradient(90deg,#a9360b 0%,#ff6a16 38%,#ffb02e 72%,#fff0a0 100%);border:1px solid #ffc06a;box-shadow:0 0 5px #ff741b}
-.lab-factory-beam{position:relative;width:36px;height:18px;display:flex;align-items:center;justify-content:space-between}
-.lab-factory-beam:before{content:"";position:absolute;left:7px;right:7px;top:7px;height:4px;background:#fff36a;box-shadow:0 0 5px #fff36a,0 0 9px #ffcf33}
-.lab-factory-beam i{position:relative;width:9px;height:9px;background:#ffd928;border:1px solid #fff19a;box-shadow:0 0 5px rgba(255,217,40,.7)}
-.lab-factory-mogo{display:flex;align-items:center;gap:0}
-.lab-factory-mogo i{display:block;width:11px;height:11px;margin-left:-2px;border-radius:50%;background:radial-gradient(circle at 32% 27%,#c9f5a0 0%,#a9e47a 38%,#72b64c 100%);box-shadow:0 0 4px rgba(123,196,82,.4)}
-.lab-factory-mogo i:nth-child(2){width:9px;height:9px}.lab-factory-mogo i:nth-child(3){width:7px;height:7px}.lab-factory-mogo i:nth-child(4){width:5px;height:5px}
+.lab-factory-belt{position:absolute;inset:0;width:200%;display:flex;align-items:center;animation:labFactoryBelt 1.6s linear infinite}
+.lab-factory-belt-group{width:50%;height:100%;flex:0 0 50%;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(65,78,90,.28) 19px 21px,rgba(255,255,255,.28) 22px 24px)}
+.lab-factory-items{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+.lab-factory-item{position:absolute;left:0;top:50%;display:block;flex:0 0 auto;pointer-events:none;will-change:transform}
+.lab-factory-item.missile{position:absolute;left:0;top:50%;width:30px;height:18px;border-radius:0 50% 50% 0;transform:translate3d(0,-50%,0);box-shadow:none}
+.lab-factory-item.missile.normal{width:30px;height:18px;background:#ed1472}
+.lab-factory-item.missile.fast{width:27px;height:9px;background:#22d3c5}
+.lab-factory-item.missile.big{width:40px;height:24px;background:#05070c;border:1px solid #718096}
+.lab-factory-item.missile.danger-missile{width:29px;height:13px;background:linear-gradient(90deg,#a9360b 0%,#ff6a16 38%,#ffb02e 72%,#fff0a0 100%);border:1px solid #ffc06a;box-shadow:0 0 5px #ff741b}
+.lab-factory-item.lab-factory-beam{position:absolute;left:0;top:50%;width:36px;height:18px;display:flex;align-items:center;justify-content:space-between;transform:translate3d(0,-50%,0)}
+.lab-factory-item .beam-square{position:relative;width:9px;height:9px;background:#ffd928;border:1px solid #fff19a;box-shadow:0 0 5px rgba(255,217,40,.7)}
+.lab-factory-item.lab-factory-beam:before{content:"";position:absolute;left:7px;right:7px;top:7px;height:4px;background:#fff36a;box-shadow:0 0 5px #fff36a,0 0 9px #ffcf33}
+.lab-factory-item.lab-factory-mogo{position:absolute;left:0;top:50%;display:flex;align-items:center;gap:0;transform:translate3d(0,-50%,0)}
+.lab-factory-item.lab-factory-mogo i{display:block;width:11px;height:11px;margin-left:-2px;border-radius:50%;background:radial-gradient(circle at 32% 27%,#c9f5a0 0%,#a9e47a 38%,#72b64c 100%);box-shadow:0 0 4px rgba(123,196,82,.4)}
+.lab-factory-item.lab-factory-mogo i:nth-child(2){width:9px;height:9px}.lab-factory-item.lab-factory-mogo i:nth-child(3){width:7px;height:7px}.lab-factory-item.lab-factory-mogo i:nth-child(4){width:5px;height:5px}
 .lab-factory-roller{position:absolute;bottom:-8px;width:14px;height:14px;border:2px solid #e6ebef;border-radius:50%;background:#dce2e8;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .lab-factory-roller.r1{left:7%}.lab-factory-roller.r2{left:27%}.lab-factory-roller.r3{left:47%}.lab-factory-roller.r4{left:67%}.lab-factory-roller.r5{left:87%}
 @keyframes labFactoryBelt{from{transform:translateX(-50%)}to{transform:translateX(0)}}
@@ -1455,24 +1456,11 @@ html.game-running .game {
       <i class="lab-factory-window three"></i>
     </div>
     <div class="lab-factory-conveyor">
-      <div class="lab-factory-belt">
-        <div class="lab-factory-belt-group">
-          <div class="lab-factory-slot"><span class="missile normal"></span></div>
-          <div class="lab-factory-slot"><span class="missile fast"></span></div>
-          <div class="lab-factory-slot"><span class="missile big"></span></div>
-          <div class="lab-factory-slot"><span class="missile danger-missile"></span></div>
-          <div class="lab-factory-slot"><span class="lab-factory-beam"><i></i><i></i></span></div>
-          <div class="lab-factory-slot"><span class="lab-factory-mogo"><i></i><i></i><i></i><i></i></span></div>
-        </div>
-        <div class="lab-factory-belt-group" aria-hidden="true">
-          <div class="lab-factory-slot"><span class="missile normal"></span></div>
-          <div class="lab-factory-slot"><span class="missile fast"></span></div>
-          <div class="lab-factory-slot"><span class="missile big"></span></div>
-          <div class="lab-factory-slot"><span class="missile danger-missile"></span></div>
-          <div class="lab-factory-slot"><span class="lab-factory-beam"><i></i><i></i></span></div>
-          <div class="lab-factory-slot"><span class="lab-factory-mogo"><i></i><i></i><i></i><i></i></span></div>
-        </div>
+      <div class="lab-factory-belt" aria-hidden="true">
+        <div class="lab-factory-belt-group"></div>
+        <div class="lab-factory-belt-group"></div>
       </div>
+      <div id="labFactoryItems" class="lab-factory-items" aria-hidden="true"></div>
       <i class="lab-factory-roller r1"></i><i class="lab-factory-roller r2"></i><i class="lab-factory-roller r3"></i><i class="lab-factory-roller r4"></i><i class="lab-factory-roller r5"></i>
     </div>
   </div>
@@ -4743,11 +4731,138 @@ syncRoadmapUnlocks();
 renderLabScreen();
 
 
+
+const labFactoryItems=document.getElementById("labFactoryItems");
+let labFactoryAnimationId=null;
+let labFactoryStartTime=0;
+let labFactoryLastSpawnTime=0;
+let labFactoryMode="";
+let labFactorySpecialSchedule=[];
+let labFactoryMovingItems=[];
+function resetLabFactorySchedule(now){
+ labFactoryMode=selectedMode;
+ labFactoryStartTime=now;
+ labFactoryLastSpawnTime=now;
+ const types=getModeTypes(selectedMode);
+ const normalTypes=types.filter(type=>["normal","fast","big"].includes(type));
+ const specialTypes=types.filter(type=>["special","explosive","mogomogo"].includes(type));
+ const singleSpecialMode=normalTypes.length===0&&specialTypes.length===1;
+ labFactorySpecialSchedule=(singleSpecialMode?[]:specialTypes).map((type,index)=>({
+  type,
+  nextSpawn:now+5000+index*(5000/specialTypes.length)
+ }));
+}
+function getLabFactoryNormalType(normalTypes){
+ if(normalTypes.length===1)return normalTypes[0];
+ if(normalTypes.includes("normal")){
+  if(Math.random()<.75)return "normal";
+  const others=normalTypes.filter(type=>type!=="normal");
+  return others[Math.floor(Math.random()*others.length)];
+ }
+ return normalTypes[Math.floor(Math.random()*normalTypes.length)];
+}
+function createLabFactoryItem(type,now){
+ let element,width;
+ if(type==="special"){
+  element=document.createElement("span");
+  element.className="lab-factory-item lab-factory-beam";
+  for(let i=0;i<2;i++){
+   const square=document.createElement("i");
+   square.className="beam-square";
+   element.appendChild(square);
+  }
+  width=36;
+ }else if(type==="mogomogo"){
+  element=document.createElement("span");
+  element.className="lab-factory-item lab-factory-mogo";
+  for(let i=0;i<4;i++)element.appendChild(document.createElement("i"));
+  width=36;
+ }else{
+  element=document.createElement("span");
+  element.className="lab-factory-item missile "+(type==="explosive"?"danger-missile":type);
+  width=type==="big"?40:type==="fast"?27:type==="explosive"?29:30;
+ }
+ element.dataset.width=String(width);
+ element.dataset.started=String(now);
+ element.dataset.distance=String(labFactoryItems.clientWidth+width);
+ labFactoryItems.appendChild(element);
+ labFactoryMovingItems.push(element);
+}
+function updateLabFactoryItems(now){
+ const width=labFactoryItems.clientWidth;
+ const speed=105;
+ const remaining=[];
+ for(const item of labFactoryMovingItems){
+  const itemWidth=Number(item.dataset.width)||30;
+  const distance=width+itemWidth;
+  const progress=(now-Number(item.dataset.started))/(distance/speed*1000);
+  if(progress>=1){
+   item.remove();
+   continue;
+  }
+  item.style.transform="translate3d("+(-itemWidth+progress*distance)+"px,-50%,0)";
+  remaining.push(item);
+ }
+ labFactoryMovingItems=remaining;
+}
+function animateLabFactory(now){
+ if(labFactoryMode!==selectedMode)resetLabFactorySchedule(now);
+ const elapsed=(now-labFactoryStartTime)/1000;
+ const spawnInterval=Math.max(180,600-elapsed*7);
+ const types=getModeTypes(selectedMode);
+ const normalTypes=types.filter(type=>["normal","fast","big"].includes(type));
+ const specialTypes=types.filter(type=>["special","explosive","mogomogo"].includes(type));
+ const singleSpecialMode=normalTypes.length===0&&specialTypes.length===1;
+ if(singleSpecialMode){
+  if(now-labFactoryLastSpawnTime>=spawnInterval){
+   createLabFactoryItem(specialTypes[0],now);
+   labFactoryLastSpawnTime=now;
+  }
+ }else if(normalTypes.length>0&&now-labFactoryLastSpawnTime>=spawnInterval){
+  createLabFactoryItem(getLabFactoryNormalType(normalTypes),now);
+  if(now-labFactoryStartTime>=5000){
+   for(const type of specialTypes){
+    if(Math.random()<1/40)createLabFactoryItem(type,now);
+   }
+  }
+  labFactoryLastSpawnTime=now;
+ }
+ for(const entry of labFactorySpecialSchedule){
+  if(now>=entry.nextSpawn){
+   createLabFactoryItem(entry.type,now);
+   entry.nextSpawn+=5000;
+  }
+ }
+ updateLabFactoryItems(now);
+ labFactoryAnimationId=requestAnimationFrame(animateLabFactory);
+}
+function startLabFactoryAnimation(){
+ if(labFactoryAnimationId!==null)return;
+ labFactoryItems.replaceChildren();
+ labFactoryMovingItems=[];
+ const now=performance.now();
+ resetLabFactorySchedule(now);
+ labFactoryAnimationId=requestAnimationFrame(animateLabFactory);
+}
+function stopLabFactoryAnimation(){
+ if(labFactoryAnimationId!==null){
+  cancelAnimationFrame(labFactoryAnimationId);
+  labFactoryAnimationId=null;
+ }
+ labFactoryItems.replaceChildren();
+ labFactoryMovingItems=[];
+}
+
 const labTab = document.getElementById("labTab");
 function setMainTab(tab) {
   const isLab = tab === "lab";
   document.querySelector(".game").classList.toggle("lab-active", isLab);
-  if (isLab) renderLabScreen();
+  if (isLab) {
+    renderLabScreen();
+    startLabFactoryAnimation();
+  } else {
+    stopLabFactoryAnimation();
+  }
   homeTab.classList.toggle("active", !isLab);
   labTab.classList.toggle("active", isLab);
   if (isLab) {
