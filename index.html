@@ -4740,17 +4740,7 @@ let labFactoryMode="";
 let labFactorySpecialSchedule=[];
 let labFactoryMovingItems=[];
 function resetLabFactorySchedule(now){
- labFactoryMode=selectedMode;
- labFactoryStartTime=now;
  labFactoryLastSpawnTime=now;
- const types=getModeTypes(selectedMode);
- const normalTypes=types.filter(type=>["normal","fast","big"].includes(type));
- const specialTypes=types.filter(type=>["special","explosive","mogomogo"].includes(type));
- const singleSpecialMode=normalTypes.length===0&&specialTypes.length===1;
- labFactorySpecialSchedule=(singleSpecialMode?[]:specialTypes).map((type,index)=>({
-  type,
-  nextSpawn:now+5000+index*(5000/specialTypes.length)
- }));
 }
 function getLabFactoryNormalType(normalTypes){
  if(normalTypes.length===1)return normalTypes[0];
@@ -4806,31 +4796,16 @@ function updateLabFactoryItems(now){
  labFactoryMovingItems=remaining;
 }
 function animateLabFactory(now){
- if(labFactoryMode!==selectedMode)resetLabFactorySchedule(now);
- const spawnInterval=8000/6;
- const types=getModeTypes(selectedMode);
- const normalTypes=types.filter(type=>["normal","fast","big"].includes(type));
- const specialTypes=types.filter(type=>["special","explosive","mogomogo"].includes(type));
- const singleSpecialMode=normalTypes.length===0&&specialTypes.length===1;
- if(singleSpecialMode){
-  if(now-labFactoryLastSpawnTime>=spawnInterval){
-   createLabFactoryItem(specialTypes[0],now);
-   labFactoryLastSpawnTime=now;
-  }
- }else if(normalTypes.length>0&&now-labFactoryLastSpawnTime>=spawnInterval){
-  createLabFactoryItem(getLabFactoryNormalType(normalTypes),now);
-  if(now-labFactoryStartTime>=5000){
-   for(const type of specialTypes){
-    if(Math.random()<1/40)createLabFactoryItem(type,now);
-   }
-  }
-  labFactoryLastSpawnTime=now;
- }
- for(const entry of labFactorySpecialSchedule){
-  if(now>=entry.nextSpawn){
-   createLabFactoryItem(entry.type,now);
-   entry.nextSpawn+=5000;
-  }
+ const spawnInterval=1500;
+ if(now-labFactoryLastSpawnTime>=spawnInterval){
+  const roll=Math.random();
+  const type=roll<.5?"normal":
+   roll<.6?"fast":
+   roll<.7?"big":
+   roll<.8?"special":
+   roll<.9?"explosive":"mogomogo";
+  createLabFactoryItem(type,now);
+  labFactoryLastSpawnTime+=spawnInterval;
  }
  updateLabFactoryItems(now);
  labFactoryAnimationId=requestAnimationFrame(animateLabFactory);
