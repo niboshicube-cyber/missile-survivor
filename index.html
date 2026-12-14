@@ -1289,6 +1289,30 @@ html.game-running .game {
 }
 
 
+
+#labRoadmapToggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;padding:12px 14px;border:1px solid #6d8db5;border-radius:10px;background:linear-gradient(110deg,#263e5e,#1b2c46);color:#f2f7ff;font-size:13px;font-weight:800;letter-spacing:.4px;cursor:pointer}
+#labRoadmapToggle span{font-size:20px;line-height:12px;color:#ffe18a;transition:transform .18s ease}
+#labRoadmapToggle[aria-expanded="true"] span{transform:rotate(180deg)}
+#labRoadmapPanel{margin-top:8px;padding:13px 10px 12px;border:1px solid #496789;border-radius:12px;background:linear-gradient(145deg,#1b2c45,#111d31);box-shadow:inset 0 0 22px rgba(86,147,215,.08)}
+#labRoadmapPanel[hidden]{display:none!important}
+.lab-roadmap-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#eaf3ff;font-size:11px}
+.lab-roadmap-heading span{color:#91a9c9;font-size:8px;letter-spacing:.4px}
+.lab-roadmap-total{margin-top:4px;color:#ffdf86;font-size:10px;text-align:right}
+.lab-roadmap-total strong{color:#fff;font-size:17px;font-variant-numeric:tabular-nums}
+.lab-roadmap-track{position:relative;width:100%;height:240px;margin-top:5px}
+.lab-roadmap-connectors{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.lab-roadmap-connectors path{fill:none;stroke:#f4f7ff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.lab-roadmap-nodes{position:relative;z-index:1;display:grid;width:100%;height:100%;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,120px)}
+.lab-roadmap-node{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px 0;border:0;background:transparent;color:#f2f6ff;text-align:center}
+.lab-roadmap-node.is-locked{opacity:.43;filter:saturate(.45)}
+.lab-roadmap-current{height:13px;color:#ffe18a;font-size:17px;font-weight:1000;line-height:13px;text-shadow:0 0 8px rgba(255,205,91,.9)}
+.lab-roadmap-icon{display:flex;width:58px;height:58px;flex:0 0 58px;align-items:center;justify-content:center;border:2px solid #fff;border-radius:8px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.32)}
+.lab-roadmap-icon img{display:block;width:47px;height:47px;object-fit:contain;object-position:center;transform:none!important;filter:none!important}
+.lab-roadmap-node.is-unlocked .lab-roadmap-icon{box-shadow:0 0 0 2px rgba(255,220,130,.75),0 0 13px rgba(255,208,104,.35)}
+.lab-roadmap-name{max-width:100%;overflow:hidden;color:#f3f6ff;font-size:9px;font-weight:800;line-height:1.15;text-overflow:ellipsis;white-space:nowrap}
+.lab-roadmap-threshold{color:#b8c8de;font-size:8px;font-variant-numeric:tabular-nums;line-height:1.1}
+@media(max-width:380px){.lab-roadmap-track{height:222px}.lab-roadmap-nodes{grid-template-rows:repeat(2,111px)}.lab-roadmap-icon{width:53px;height:53px;flex-basis:53px}.lab-roadmap-icon img{width:43px;height:43px}}
+
 </style>
 </head>
 
@@ -1396,7 +1420,16 @@ html.game-running .game {
   </div>
 
   <section id="labScreen" aria-label="ラボ"><div class="lab-hero"><div class="lab-orbit"></div><div class="lab-orbit lab-orbit-two"></div><div class="lab-hero-icon">✦</div><div class="lab-fragment-counter"><span>✧</span><strong id="labFragmentCount">0</strong></div></div>
-  <div class="lab-development-card"><div class="lab-cost-row"><span>コスト</span><strong id="labDevelopmentCost">✦ 10</strong></div><button id="labDevelopButton" type="button"><span>✧</span> 開発 <small id="labDevelopCostLabel">10</small></button><div id="labDevelopStatus" aria-live="polite"></div></div>
+  <button id="labRoadmapToggle" type="button" aria-expanded="false" aria-controls="labRoadmapPanel">ロードマップ <span aria-hidden="true">⌄</span></button>
+  <div id="labRoadmapPanel" hidden>
+    <div class="lab-roadmap-heading"><strong>ミサイル解放ロードマップ</strong><span>累計獲得カケラ</span></div>
+    <div class="lab-roadmap-total">✦ <strong id="roadmapLifetimeCount">0</strong></div>
+    <div id="labRoadmapTrack" class="lab-roadmap-track">
+      <svg class="lab-roadmap-connectors" viewBox="0 0 360 240" preserveAspectRatio="none" aria-hidden="true"><path d="M60 60 H300 V180 H60"/></svg>
+      <div id="labRoadmapNodes" class="lab-roadmap-nodes"></div>
+    </div>
+  </div>
+  <div class="lab-development-card"><div class="lab-cost-row"><span>コスト（固定）</span><strong id="labDevelopmentCost">✦ 100</strong></div><button id="labDevelopButton" type="button"><span>✧</span> 開発 <small id="labDevelopCostLabel">100</small></button><div id="labDevelopStatus" aria-live="polite"></div></div>
   <div class="lab-unlocked-section"><div class="lab-section-heading"><h3>開発済みモード</h3><span id="labUnlockedCount">0</span></div><div id="labUnlockedList" class="lab-unlocked-list"><div class="lab-empty-state">まだありません</div></div><button id="labTestResetButton" type="button">テスト用：モードを初期状態にリセット</button></div></section>
 
   <nav id="bottomNav" aria-label="メインメニュー">
@@ -1938,7 +1971,7 @@ const MODES_PER_PAGE = 6;
 const CUSTOM_MODES_STORAGE_KEY="missileSurvivorDevelopedModes";
 const UNLOCKED_TYPES_STORAGE_KEY="missileSurvivorUnlockedMissileTypes";
 const TEST_MODE_RESET_KEY="missileSurvivorTestModeReset";
-const BASE_MISSILE_TYPES=["normal","fast","big","special","mogomogo"];
+const BASE_MISSILE_TYPES=["normal","fast","big","special","mogomogo","explosive"];
 function readCustomModes(){try{const v=JSON.parse(localStorage.getItem(CUSTOM_MODES_STORAGE_KEY)||"[]");return Array.isArray(v)?v.filter(m=>m&&typeof m.id==="string"&&Array.isArray(m.types)&&m.types.length>=2&&m.types.every(t=>BASE_MISSILE_TYPES.includes(t))):[]}catch{return[]}}
 const customModes=readCustomModes();
 let savedUnlockedTypes=null;
@@ -2118,6 +2151,20 @@ function saveTotalFragments(value) {
   } catch {}
 }
 
+const LIFETIME_FRAGMENTS_STORAGE_KEY = "missileSurvivorLifetimeFragments";
+function readLifetimeFragments() {
+  try {
+    const saved = localStorage.getItem(LIFETIME_FRAGMENTS_STORAGE_KEY);
+    if (saved !== null) return Math.max(Number(saved) || 0, readTotalFragments());
+    const initial = readTotalFragments();
+    localStorage.setItem(LIFETIME_FRAGMENTS_STORAGE_KEY, String(initial));
+    return initial;
+  } catch { return readTotalFragments(); }
+}
+function saveLifetimeFragments(value) {
+  try { localStorage.setItem(LIFETIME_FRAGMENTS_STORAGE_KEY, String(value)); } catch {}
+}
+
 function createFragmentBurst(x, y, multiplier = 1) {
   const colors = ["#ffffff", "#00f0ff", "#7298bd", "#a18bbd", "#ed20ff", "#8980b8"];
   const particles = Array.from({ length: colors.length * multiplier }, (_, index) => ({
@@ -2237,6 +2284,8 @@ function awardMissileFragments(type, x, y) {
 
   runFragments += amount;
   saveTotalFragments(readTotalFragments() + amount);
+  saveLifetimeFragments(readLifetimeFragments() + amount);
+  syncRoadmapUnlocks();
   createFragmentBurst(x, y, type === "explosive" ? 3 : 1);
 }
 
@@ -4426,16 +4475,116 @@ function endGame() {
 
 const homeTab = document.getElementById("homeTab");
 const labFragmentCount=document.getElementById("labFragmentCount"),labDevelopButton=document.getElementById("labDevelopButton"),labDevelopStatus=document.getElementById("labDevelopStatus"),labUnlockedCount=document.getElementById("labUnlockedCount"),labUnlockedList=document.getElementById("labUnlockedList"),labTestResetButton=document.getElementById("labTestResetButton"),labDevelopmentCost=document.getElementById("labDevelopmentCost"),labDevelopCostLabel=document.getElementById("labDevelopCostLabel");
-const DEVELOPMENT_COST=10;
-const DEVELOPMENT_COST_SEQUENCE=[10,25,50,100,100,200,200,200,200,250];
+const DEVELOPMENT_COST=100;
+const ROADMAP_MILESTONES=[
+ {type:"normal",name:"普通",threshold:0},
+ {type:"fast",name:"高速",threshold:10},
+ {type:"big",name:"でかい",threshold:25},
+ {type:"special",name:"ビーム",threshold:100},
+ {type:"mogomogo",name:"モゴモゴ",threshold:300},
+ {type:"explosive",name:"爆発",threshold:500}
+];
+const roadmapToggle=document.getElementById("labRoadmapToggle");
+const roadmapPanel=document.getElementById("labRoadmapPanel");
+const roadmapLifetimeCount=document.getElementById("roadmapLifetimeCount");
+const roadmapNodes=document.getElementById("labRoadmapNodes");
+roadmapToggle.addEventListener("click",()=>{
+ const open=roadmapToggle.getAttribute("aria-expanded")!=="true";
+ roadmapToggle.setAttribute("aria-expanded",String(open));
+ roadmapPanel.hidden=!open;
+});
+function getDevelopmentCost(){return DEVELOPMENT_COST}
+function renderRoadmap(){
+ const lifetime=readLifetimeFragments();
+ roadmapLifetimeCount.textContent=lifetime.toLocaleString();
+ roadmapNodes.replaceChildren();
+ let currentIndex=0;
+ for(let i=0;i<ROADMAP_MILESTONES.length;i++)if(lifetime>=ROADMAP_MILESTONES[i].threshold)currentIndex=i;
+ ROADMAP_MILESTONES.forEach((milestone,index)=>{
+  const unlocked=lifetime>=milestone.threshold||unlockedMissileTypes.includes(milestone.type);
+  const node=document.createElement("div");
+  node.className="lab-roadmap-node "+(unlocked?"is-unlocked":"is-locked");
+  node.style.gridColumn=String(index<3?index+1:6-index);
+  node.style.gridRow=index<3?"1":"2";
+  const marker=document.createElement("span");
+  marker.className="lab-roadmap-current";
+  marker.textContent=index===currentIndex?"∨":"";
+  const icon=document.createElement("span");
+  icon.className="lab-roadmap-icon";
+  const img=document.createElement("img");
+  img.src=modeIllustrations[milestone.type];
+  img.alt="";
+  img.draggable=false;
+  icon.appendChild(img);
+  const name=document.createElement("span");
+  name.className="lab-roadmap-name";
+  name.textContent=milestone.name;
+  const threshold=document.createElement("span");
+  threshold.className="lab-roadmap-threshold";
+  threshold.textContent=milestone.threshold.toLocaleString()+"個";
+  node.append(marker,icon,name,threshold);
+  roadmapNodes.appendChild(node);
+ });
+}
 function getCompletedDevelopmentCount(){return unlockedMissileTypes.length-1+customModes.length}
-function getDevelopmentCost(){return DEVELOPMENT_COST_SEQUENCE[Math.min(getCompletedDevelopmentCount(),DEVELOPMENT_COST_SEQUENCE.length-1)]}
+function syncRoadmapUnlocks(){
+ const lifetime=readLifetimeFragments(),newlyUnlocked=[];
+ for(const milestone of ROADMAP_MILESTONES){
+  if(lifetime<milestone.threshold||unlockedMissileTypes.includes(milestone.type))continue;
+  unlockedMissileTypes.push(milestone.type);
+  if(!modeOptions.some(mode=>mode.value===milestone.type))modeOptions.push({value:milestone.type,label:milestone.type.toUpperCase()});
+  newlyUnlocked.push(milestone);
+ }
+ if(newlyUnlocked.length){
+  try{localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes));localStorage.removeItem(TEST_MODE_RESET_KEY)}catch{}
+  renderModeIllustrations();
+  renderLabScreen();
+  animateLatestDevelopment();
+ }
+ return newlyUnlocked.length;
+}
 function renderLabScreen(){
- const fragments=readTotalFragments(),cost=getDevelopmentCost();labFragmentCount.textContent=fragments.toLocaleString();labDevelopmentCost.textContent="✦ "+cost;labDevelopCostLabel.textContent=String(cost);labDevelopButton.disabled=fragments<cost;labUnlockedCount.textContent=(unlockedMissileTypes.length-1+customModes.length)+" UNLOCKED";labUnlockedList.replaceChildren();
- const names={normal:"普通",fast:"高速",big:"大型",special:"ビーム",mogomogo:"モゴモゴ"};
- for(const type of unlockedMissileTypes){if(type==="normal")continue;const card=document.createElement("div");card.className="lab-unlocked-card";card.appendChild(createModeIconWrap([type]));const info=document.createElement("div");info.className="lab-mode-info";const title=document.createElement("strong");title.textContent=names[type]+"ミサイル";const detail=document.createElement("small");info.append(title,detail);card.appendChild(info);labUnlockedList.appendChild(card)}
- for(const mode of customModes){const card=document.createElement("div");card.className="lab-unlocked-card";card.appendChild(createModeIconWrap(mode.types));const info=document.createElement("div");info.className="lab-mode-info";const title=document.createElement("strong");title.textContent="MIX "+mode.types.length+" / "+mode.types.map(t=>names[t]).join(" + ");card.appendChild(info);labUnlockedList.appendChild(card)}
- if(unlockedMissileTypes.length<=1&&!customModes.length){const empty=document.createElement("div");empty.className="lab-empty-state";empty.innerHTML="まだ開発されたモードはありません。<br>最初の組み合わせを生み出そう。";labUnlockedList.appendChild(empty)}
+ const fragments=readTotalFragments(),cost=getDevelopmentCost();
+ labFragmentCount.textContent=fragments.toLocaleString();
+ labDevelopmentCost.textContent="✦ "+cost;
+ labDevelopCostLabel.textContent=String(cost);
+ labDevelopButton.disabled=fragments<cost||unlockedMissileTypes.length<2;
+ labUnlockedCount.textContent=(unlockedMissileTypes.length-1+customModes.length)+" UNLOCKED";
+ labUnlockedList.replaceChildren();
+ const names={normal:"普通",fast:"高速",big:"でかい",special:"ビーム",mogomogo:"モゴモゴ",explosive:"爆発"};
+ for(const type of unlockedMissileTypes){
+  if(type==="normal")continue;
+  const card=document.createElement("div");
+  card.className="lab-unlocked-card";
+  card.appendChild(createModeIconWrap([type]));
+  const info=document.createElement("div");
+  info.className="lab-mode-info";
+  const title=document.createElement("strong");
+  title.textContent=names[type]+"ミサイル";
+  const detail=document.createElement("small");
+  info.append(title,detail);
+  card.appendChild(info);
+  labUnlockedList.appendChild(card);
+ }
+ for(const mode of customModes){
+  const card=document.createElement("div");
+  card.className="lab-unlocked-card";
+  card.appendChild(createModeIconWrap(mode.types));
+  const info=document.createElement("div");
+  info.className="lab-mode-info";
+  const title=document.createElement("strong");
+  title.textContent="MIX "+mode.types.length+" / "+mode.types.map(t=>names[t]).join(" + ");
+  info.append(title);
+  card.appendChild(info);
+  labUnlockedList.appendChild(card);
+ }
+ if(unlockedMissileTypes.length<=1&&!customModes.length){
+  const empty=document.createElement("div");
+  empty.className="lab-empty-state";
+  empty.innerHTML="まだ開発されたモードはありません。<br>カケラを集めてミサイルを解放しよう。";
+  labUnlockedList.appendChild(empty);
+ }
+ renderRoadmap();
 }
 function playDevelopmentFanfare(){
  if(soundVolume<=0)return;
@@ -4467,36 +4616,22 @@ function animateLatestDevelopment(){
  playDevelopmentFanfare();
 }
 function developRandomMode(){
- const developmentNumber=getCompletedDevelopmentCount()+1;
- const cost=getDevelopmentCost(),fragments=readTotalFragments();
+ const cost=DEVELOPMENT_COST,fragments=readTotalFragments();
  if(fragments<cost){labDevelopStatus.textContent="宇宙のカケラが足りません。あと "+(cost-fragments)+" 個必要です。";return}
+ if(unlockedMissileTypes.length<2){labDevelopStatus.textContent="ロードマップで2種類目のミサイルを解放すると開発できます。";return}
  saveTotalFragments(fragments-cost);
-
- const guaranteedSingle={1:"fast",3:"big",6:"special"}[developmentNumber];
- if(guaranteedSingle){
-  if(!unlockedMissileTypes.includes(guaranteedSingle)){
-   unlockedMissileTypes.push(guaranteedSingle);
-   modeOptions.push({value:guaranteedSingle,label:guaranteedSingle.toUpperCase()});
-  }
-  try{localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes));localStorage.removeItem(TEST_MODE_RESET_KEY)}catch{}
-  renderModeIllustrations();renderLabScreen();animateLatestDevelopment();return;
- }
-
- let types;
- if(developmentNumber===10){
-  types=["mogomogo","normal"];
- }else{
-  const roll=Math.random(),requestedCount=roll<.68?2:roll<.93?3:roll<.99?4:5;
-  const shuffled=unlockedMissileTypes.slice();
-  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
-  types=shuffled.slice(0,Math.min(requestedCount,shuffled.length));
- }
-
+ const roll=Math.random(),requestedCount=roll<.68?2:roll<.93?3:roll<.99?4:5;
+ const shuffled=unlockedMissileTypes.slice();
+ for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+ const types=shuffled.slice(0,Math.min(requestedCount,shuffled.length));
  const mode={id:"mix_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),types};
  customModes.push(mode);
  modeOptions.push({value:mode.id,label:"MIX "+types.length});
  try{localStorage.setItem(CUSTOM_MODES_STORAGE_KEY,JSON.stringify(customModes));localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes))}catch{}
- renderModeIllustrations();renderLabScreen();animateLatestDevelopment();
+ renderModeIllustrations();
+ renderLabScreen();
+ animateLatestDevelopment();
+ labDevelopStatus.textContent="新しい組み合わせを開発しました！";
 }
 labDevelopButton.addEventListener("click",developRandomMode);
 function resetModesForTesting(){
@@ -4515,6 +4650,7 @@ function resetModesForTesting(){
  labDevelopStatus.textContent="";
 }
 labTestResetButton.addEventListener("click",resetModesForTesting);
+syncRoadmapUnlocks();
 renderLabScreen();
 
 
