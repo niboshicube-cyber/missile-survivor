@@ -4739,6 +4739,14 @@ let labFactoryLastSpawnTime=0;
 let labFactoryMode="";
 let labFactorySpecialSchedule=[];
 let labFactoryMovingItems=[];
+let labFactoryTypeQueue=[];
+function refillLabFactoryTypeQueue(){
+ labFactoryTypeQueue=["normal","normal","normal","normal","normal","fast","big","special","explosive","mogomogo"];
+ for(let i=labFactoryTypeQueue.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [labFactoryTypeQueue[i],labFactoryTypeQueue[j]]=[labFactoryTypeQueue[j],labFactoryTypeQueue[i]];
+ }
+}
 function resetLabFactorySchedule(now){
  labFactoryLastSpawnTime=now;
 }
@@ -4798,13 +4806,8 @@ function updateLabFactoryItems(now){
 function animateLabFactory(now){
  const spawnInterval=1500;
  if(now-labFactoryLastSpawnTime>=spawnInterval){
-  const roll=Math.random();
-  const type=roll<.5?"normal":
-   roll<.6?"fast":
-   roll<.7?"big":
-   roll<.8?"special":
-   roll<.9?"explosive":"mogomogo";
-  createLabFactoryItem(type,now);
+  if(labFactoryTypeQueue.length===0)refillLabFactoryTypeQueue();
+  createLabFactoryItem(labFactoryTypeQueue.shift(),now);
   labFactoryLastSpawnTime+=spawnInterval;
  }
  updateLabFactoryItems(now);
@@ -4814,6 +4817,7 @@ function startLabFactoryAnimation(){
  if(labFactoryAnimationId!==null)return;
  labFactoryItems.replaceChildren();
  labFactoryMovingItems=[];
+ labFactoryTypeQueue=[];
  const now=performance.now();
  resetLabFactorySchedule(now);
  labFactoryAnimationId=requestAnimationFrame(animateLabFactory);
