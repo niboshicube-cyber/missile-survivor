@@ -4619,11 +4619,37 @@ function developRandomMode(){
  const cost=DEVELOPMENT_COST,fragments=readTotalFragments();
  if(fragments<cost){labDevelopStatus.textContent="宇宙のカケラが足りません。あと "+(cost-fragments)+" 個必要です。";return}
  if(unlockedMissileTypes.length<2){labDevelopStatus.textContent="ロードマップで2種類目のミサイルを解放すると開発できます。";return}
- saveTotalFragments(fragments-cost);
+
+ const existingSignatures=new Set(customModes.map(mode=>[...new Set(mode.types)].sort().join("+")));
+ const availableByCount={2:[],3:[],4:[],5:[]};
+ function collectCombinations(start,chosen,target){
+  if(chosen.length===target){
+   const types=chosen.slice();
+   const signature=types.slice().sort().join("+");
+   if(!existingSignatures.has(signature))availableByCount[target].push(types);
+   return;
+  }
+  for(let i=start;i<unlockedMissileTypes.length;i++){
+   chosen.push(unlockedMissileTypes[i]);
+   collectCombinations(i+1,chosen,target);
+   chosen.pop();
+  }
+ }
+ for(let count=2;count<=Math.min(5,unlockedMissileTypes.length);count++){
+  collectCombinations(0,[],count);
+ }
  const roll=Math.random(),requestedCount=roll<.68?2:roll<.93?3:roll<.99?4:5;
- const shuffled=unlockedMissileTypes.slice();
- for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
- const types=shuffled.slice(0,Math.min(requestedCount,shuffled.length));
+ let candidates=availableByCount[requestedCount]||[];
+ if(!candidates.length){
+  candidates=Object.values(availableByCount).flat();
+ }
+ if(!candidates.length){
+  labDevelopStatus.textContent="開発可能な新しい組み合わせはすべて解放済みです。新しいミサイルの解放を待とう！";
+  return;
+ }
+
+ const types=candidates[Math.floor(Math.random()*candidates.length)];
+ saveTotalFragments(fragments-cost);
  const mode={id:"mix_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),types};
  customModes.push(mode);
  modeOptions.push({value:mode.id,label:"MIX "+types.length});
