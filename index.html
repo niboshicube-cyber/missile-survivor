@@ -4741,7 +4741,8 @@ let labFactorySpecialSchedule=[];
 let labFactoryMovingItems=[];
 let labFactoryTypeQueue=[];
 function refillLabFactoryTypeQueue(){
- labFactoryTypeQueue=["normal","normal","normal","normal","normal","fast","big","special","explosive","mogomogo"];
+ const availableTypes=["normal","normal","normal","normal","normal","fast","big","special","explosive","mogomogo"].filter(type=>unlockedMissileTypes.includes(type));
+ labFactoryTypeQueue=availableTypes.length?availableTypes.slice():["normal"];
  for(let i=labFactoryTypeQueue.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
   [labFactoryTypeQueue[i],labFactoryTypeQueue[j]]=[labFactoryTypeQueue[j],labFactoryTypeQueue[i]];
