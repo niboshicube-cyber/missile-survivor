@@ -4799,7 +4799,7 @@ function updateLabFactoryItems(now){
    item.remove();
    continue;
   }
-  const centerX=speed*elapsed;
+  const centerX=-itemWidth/2+speed*elapsed;
   item.style.transform="translate3d("+(centerX-itemWidth/2)+"px,-50%,0)";
   remaining.push(item);
  }
@@ -4808,7 +4808,7 @@ function updateLabFactoryItems(now){
 function animateLabFactory(now){
  const spawnInterval=1200;
  const width=labFactoryItems.clientWidth;
- const maxTravelDuration=width>0?6.4*(1+40/width)*1000:0;
+ const maxTravelDuration=width>0?6.4*(1+44/width)*1000:0;
  while(now-labFactoryLastSpawnTime>=spawnInterval){
   labFactoryLastSpawnTime+=spawnInterval;
   if(labFactoryTypeQueue.length===0)refillLabFactoryTypeQueue();
@@ -4825,7 +4825,17 @@ function startLabFactoryAnimation(){
  labFactoryMovingItems=[];
  labFactoryTypeQueue=[];
  const now=performance.now();
+ const width=labFactoryItems.clientWidth;
+ const maxTravelDuration=width>0?6.4*(1+44/width)*1000:0;
+ const spawnInterval=1200;
+ const oldestAge=Math.floor(Math.max(0,maxTravelDuration-1)/spawnInterval)*spawnInterval;
+ refillLabFactoryTypeQueue();
+ for(let age=oldestAge;age>=0;age-=spawnInterval){
+  if(labFactoryTypeQueue.length===0)refillLabFactoryTypeQueue();
+  createLabFactoryItem(labFactoryTypeQueue.shift(),now-age);
+ }
  resetLabFactorySchedule(now);
+ updateLabFactoryItems(now);
  labFactoryAnimationId=requestAnimationFrame(animateLabFactory);
 }
 function stopLabFactoryAnimation(){
