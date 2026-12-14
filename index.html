@@ -4804,7 +4804,7 @@ function updateLabFactoryItems(now){
  labFactoryMovingItems=remaining;
 }
 function animateLabFactory(now){
- const spawnInterval=1200;
+ const spawnInterval=900;
  if(now-labFactoryLastSpawnTime>=spawnInterval){
   if(labFactoryTypeQueue.length===0)refillLabFactoryTypeQueue();
   createLabFactoryItem(labFactoryTypeQueue.shift(),now);
