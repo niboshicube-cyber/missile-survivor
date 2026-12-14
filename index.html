@@ -456,24 +456,22 @@ body.slow-motion .flame-trail {
 .lab-hero{position:relative;overflow:hidden;padding:23px 18px 17px;border:1px solid #42618a;border-radius:15px;background:radial-gradient(ellipse at 50% 0%,rgba(63,139,220,.34),transparent 68%),linear-gradient(145deg,#1a3152,#111c32 72%);box-shadow:inset 0 0 30px rgba(68,142,220,.1),0 10px 28px rgba(0,0,0,.22);text-align:center}.lab-hero-kicker{position:relative;z-index:1;color:#8fb9e8;font-size:9px;font-weight:900;letter-spacing:1.7px}.lab-hero-icon{position:relative;z-index:1;margin:11px auto 2px;color:#ffe18a;font-size:37px;line-height:1;text-shadow:0 0 12px #ffcb55,0 0 28px rgba(255,190,66,.65)}.lab-hero h2{position:relative;z-index:1;margin:7px 0 5px;font-size:23px;letter-spacing:1.5px}.lab-hero p{position:relative;z-index:1;max-width:270px;margin:0 auto;color:#b7c9e2;font-size:11px;line-height:1.7}.lab-orbit{position:absolute;left:50%;top:91px;width:190px;height:70px;border:1px solid rgba(126,190,255,.23);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);pointer-events:none}.lab-orbit-two{width:245px;height:95px;transform:translate(-50%,-50%) rotate(24deg);border-color:rgba(255,210,115,.16)}.lab-fragment-counter{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:center;gap:7px;margin:16px auto 0;padding:8px 12px;width:max-content;max-width:100%;border:1px solid rgba(139,187,244,.35);border-radius:30px;background:rgba(5,14,29,.5)}.lab-fragment-counter span{color:#ffe18a;font-size:16px;text-shadow:0 0 9px #ffc857}.lab-fragment-counter strong{color:#fff;font-size:23px;font-variant-numeric:tabular-nums}.lab-fragment-counter small{color:#9bb5d5;font-size:8px;letter-spacing:1px}
 
 /* ラボ内のミサイル工場アニメーション */
-.lab-factory{position:relative;height:142px;margin:12px 0 2px;overflow:hidden;border:1px solid #344f73;border-radius:12px;background:linear-gradient(180deg,#14243b 0%,#1b2e49 68%,#101c30 100%);isolation:isolate}
-.lab-factory-building{position:absolute;inset:0 0 43px;background:linear-gradient(180deg,#344e6c,#263d5a);clip-path:polygon(0 31%,25% 31%,25% 0,50% 31%,50% 0,75% 31%,100% 31%,100% 100%,0 100%);opacity:.9}
-.lab-factory-building:after{content:"";position:absolute;left:7%;right:7%;bottom:0;height:34px;border-top:2px solid rgba(160,193,224,.28);background:repeating-linear-gradient(90deg,transparent 0 35px,rgba(8,20,37,.28) 36px 39px)}
-.lab-factory-window{position:absolute;top:48px;width:22px;height:17px;border:1px solid #7393b7;background:#15283f;box-shadow:inset 0 0 8px rgba(97,173,231,.25)}
+.lab-factory{position:relative;width:88%;max-width:310px;height:132px;margin:10px auto 13px;overflow:hidden;border:2px solid #f3f6fb;border-radius:10px;background:linear-gradient(180deg,#d9e2eb 0%,#aab9c9 100%);box-shadow:0 0 0 1px rgba(255,255,255,.2),0 5px 15px rgba(0,0,0,.28);isolation:isolate}
+.lab-factory-building{position:absolute;inset:0 0 42px;background:linear-gradient(180deg,#506982 0%,#344b64 100%);clip-path:polygon(0 31%,25% 31%,25% 0,50% 31%,50% 0,75% 31%,100% 31%,100% 100%,0 100%)}
+.lab-factory-building:after{content:"";position:absolute;left:7%;right:7%;bottom:0;height:34px;border-top:2px solid rgba(210,225,239,.45);background:repeating-linear-gradient(90deg,transparent 0 35px,rgba(8,20,37,.25) 36px 39px)}
+.lab-factory-window{position:absolute;top:48px;width:22px;height:17px;border:1px solid #a9c0d7;background:#1a3048;box-shadow:inset 0 0 8px rgba(97,173,231,.25)}
 .lab-factory-window.one{left:12%}.lab-factory-window.two{left:43%}.lab-factory-window.three{right:12%}
-.lab-factory-label{position:absolute;top:9px;left:12px;color:#9eb9d9;font-size:8px;font-weight:800;letter-spacing:1.6px}
-.lab-factory-conveyor{position:absolute;left:0;right:0;bottom:15px;height:43px;border-top:3px solid #8198b5;border-bottom:3px solid #8198b5;background:linear-gradient(180deg,#17263b,#0b1525 55%,#1d2d43)}
+.lab-factory-label{position:absolute;top:9px;left:12px;color:#dce9f6;font-size:8px;font-weight:800;letter-spacing:1.6px}
+.lab-factory-conveyor{position:absolute;left:0;right:0;bottom:14px;height:43px;border-top:3px solid #e4e9ee;border-bottom:3px solid #687786;background:linear-gradient(180deg,#dce2e8 0%,#9daab6 22%,#6f7d89 50%,#cbd3da 78%,#8795a2 100%);box-shadow:0 2px 5px rgba(0,0,0,.35)}
 .lab-factory-belt{position:absolute;inset:0;width:200%;display:flex;align-items:center;animation:labFactoryBelt 8s linear infinite}
-.lab-factory-belt-group{width:50%;height:100%;flex:0 0 50%;display:flex;align-items:center;justify-content:space-around}
-.lab-factory-roller{position:absolute;bottom:-8px;width:14px;height:14px;border:2px solid #9aacc2;border-radius:50%;background:#253c59}
+.lab-factory-belt-group{width:50%;height:100%;flex:0 0 50%;display:flex;align-items:center;justify-content:space-around;background:repeating-linear-gradient(90deg,transparent 0 16px,rgba(48,61,73,.35) 17px 19px,rgba(255,255,255,.35) 20px 22px)}
+.lab-factory-roller{position:absolute;bottom:-8px;width:14px;height:14px;border:2px solid #e6ebef;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f8fafc,#657584 70%);box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .lab-factory-roller.r1{left:7%}.lab-factory-roller.r2{left:27%}.lab-factory-roller.r3{left:47%}.lab-factory-roller.r4{left:67%}.lab-factory-roller.r5{left:87%}
-.lab-factory-missile{position:relative;width:34px;height:10px;flex:0 0 34px;border-radius:2px 7px 7px 2px;background:linear-gradient(180deg,#ff9ac4,#e92d7e 60%,#a9165a);box-shadow:0 0 8px rgba(237,20,114,.28)}
-.lab-factory-missile:before{content:"";position:absolute;left:-8px;top:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:9px solid #ffb4d2}
-.lab-factory-missile:after{content:"";position:absolute;right:-5px;top:3px;width:6px;height:4px;background:#ffb34e;clip-path:polygon(0 0,100% 50%,0 100%);filter:drop-shadow(0 0 3px #ff8d35)}
-.lab-factory-missile.fast{width:28px;height:7px;flex-basis:28px;background:linear-gradient(180deg,#a5ffff,#25cbd1 70%,#168c9a)}
-.lab-factory-missile.fast:before{border-top-width:3.5px;border-bottom-width:3.5px;border-right-color:#b9ffff}
-.lab-factory-missile.big{width:40px;height:14px;flex-basis:40px;background:linear-gradient(180deg,#aab6c7,#4d5b70 70%,#273448)}
-.lab-factory-missile.big:before{top:0;border-top-width:7px;border-bottom-width:7px;border-right-color:#c8d2df}
+.lab-factory .missile{position:relative;left:auto;top:auto;z-index:2;flex:0 0 auto;will-change:auto;transform:scale(.55);transform-origin:center;border-radius:0 50% 50% 0}
+.lab-factory .missile.normal{width:30px;height:18px;background:#ed1472}
+.lab-factory .missile.fast{width:27px;height:9px;background:#22d3c5;transform:scale(.72)}
+.lab-factory .missile.big{width:120px;height:72px;background:#05070c;border:1px solid #718096;transform:scale(.23)}
+.lab-factory .missile.danger-missile{width:29px;height:13px;background:linear-gradient(90deg,#a9360b 0%,#ff6a16 38%,#ffb02e 72%,#fff0a0 100%);border:1px solid #ffc06a;box-shadow:0 0 5px #ff741b,0 0 10px rgba(255,91,16,.65)}
 @keyframes labFactoryBelt{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.lab-factory-belt{animation:none;transform:translateX(0)}}
 .lab-development-card{margin-top:12px;padding:15px;border:1px solid #3b5578;border-radius:13px;background:linear-gradient(145deg,#202f49,#172238);box-shadow:0 8px 22px rgba(0,0,0,.2)}.lab-card-topline,.lab-section-heading,.lab-cost-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.lab-card-topline{color:#8eacd2;font-size:9px;font-weight:900;letter-spacing:1px}.lab-live-dot{color:#79e6b2;font-size:9px}.lab-development-card h3{margin:10px 0 5px;font-size:17px}.lab-card-description{margin:0;color:#b5c5dc;font-size:11px;line-height:1.65}.lab-probabilities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:14px 0;padding:10px 5px;border:1px solid rgba(125,157,198,.2);border-radius:9px;background:rgba(8,17,32,.35)}.lab-probabilities div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.lab-probabilities strong{color:#eaf3ff;font-size:13px}.lab-probabilities span{color:#849fbe;font-size:7px;letter-spacing:.5px}.lab-probabilities b{color:#f5c976;font-size:8px}.lab-cost-row{padding:3px 1px 10px;color:#aebfd6;font-size:11px}.lab-cost-row strong{color:#ffe18a;font-size:15px}
@@ -1442,23 +1440,23 @@ html.game-running .game {
   </div>
 
   <section id="labScreen" aria-label="ラボ"><div class="lab-hero"><div class="lab-orbit"></div><div class="lab-orbit lab-orbit-two"></div><div class="lab-hero-icon">✦</div><div class="lab-fragment-counter"><span>✧</span><strong id="labFragmentCount">0</strong></div></div>
-  <button id="labRoadmapToggle" type="button" aria-expanded="false" aria-controls="labRoadmapPanel">ロードマップ <span aria-hidden="true">⌄</span></button>
+    <div class="lab-factory" role="img" aria-label="工場のベルトコンベアをゲーム内のミサイルが流れていくアニメーション">
+    <div class="lab-factory-building"><span class="lab-factory-label">MISSILE PRODUCTION LINE</span><i class="lab-factory-window one"></i><i class="lab-factory-window two"></i><i class="lab-factory-window three"></i></div>
+    <div class="lab-factory-conveyor">
+      <div class="lab-factory-belt">
+        <div class="lab-factory-belt-group"><span class="missile normal"></span><span class="missile fast"></span><span class="missile big"></span><span class="missile danger-missile"></span></div>
+        <div class="lab-factory-belt-group"><span class="missile normal"></span><span class="missile fast"></span><span class="missile big"></span><span class="missile danger-missile"></span></div>
+      </div>
+      <i class="lab-factory-roller r1"></i><i class="lab-factory-roller r2"></i><i class="lab-factory-roller r3"></i><i class="lab-factory-roller r4"></i><i class="lab-factory-roller r5"></i>
+    </div>
+  </div>
+<button id="labRoadmapToggle" type="button" aria-expanded="false" aria-controls="labRoadmapPanel">ロードマップ <span aria-hidden="true">⌄</span></button>
   <div id="labRoadmapPanel" hidden>
     <div class="lab-roadmap-heading"><strong>ミサイル解放ロードマップ</strong><span>累計獲得カケラ</span></div>
     <div class="lab-roadmap-total">✦ <strong id="roadmapLifetimeCount">0</strong></div>
     <div id="labRoadmapTrack" class="lab-roadmap-track">
       <svg class="lab-roadmap-connectors" viewBox="0 0 360 240" preserveAspectRatio="none" aria-hidden="true"><path d="M60 60 H300 V180 H60"/></svg>
       <div id="labRoadmapNodes" class="lab-roadmap-nodes"></div>
-    </div>
-  </div>
-  <div class="lab-factory" role="img" aria-label="工場のベルトコンベアをミサイルが流れていくアニメーション">
-    <div class="lab-factory-building"><span class="lab-factory-label">MISSILE PRODUCTION LINE</span><i class="lab-factory-window one"></i><i class="lab-factory-window two"></i><i class="lab-factory-window three"></i></div>
-    <div class="lab-factory-conveyor">
-      <div class="lab-factory-belt">
-        <div class="lab-factory-belt-group"><span class="lab-factory-missile"></span><span class="lab-factory-missile fast"></span><span class="lab-factory-missile big"></span><span class="lab-factory-missile"></span></div>
-        <div class="lab-factory-belt-group"><span class="lab-factory-missile"></span><span class="lab-factory-missile fast"></span><span class="lab-factory-missile big"></span><span class="lab-factory-missile"></span></div>
-      </div>
-      <i class="lab-factory-roller r1"></i><i class="lab-factory-roller r2"></i><i class="lab-factory-roller r3"></i><i class="lab-factory-roller r4"></i><i class="lab-factory-roller r5"></i>
     </div>
   </div>
   <div class="lab-development-card"><div class="lab-cost-row"><span>コスト（固定）</span><strong id="labDevelopmentCost">✦ 100</strong></div><button id="labDevelopButton" type="button"><span>✧</span> 開発 <small id="labDevelopCostLabel">100</small></button><div id="labDevelopStatus" aria-live="polite"></div></div>
