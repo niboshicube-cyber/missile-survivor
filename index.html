@@ -4792,13 +4792,14 @@ function updateLabFactoryItems(now){
  const remaining=[];
  for(const item of labFactoryMovingItems){
   const itemWidth=Number(item.dataset.width)||30;
-  const distance=width+itemWidth;
-  const progress=(now-Number(item.dataset.started))/(distance/speed*1000);
-  if(progress>=1){
+  const elapsed=Math.max(0,(now-Number(item.dataset.started))/1000);
+  const travelDuration=(width+itemWidth)/speed;
+  if(elapsed>=travelDuration){
    item.remove();
    continue;
   }
-  item.style.transform="translate3d("+(-itemWidth+progress*distance)+"px,-50%,0)";
+  const centerX=speed*elapsed;
+  item.style.transform="translate3d("+(centerX-itemWidth/2)+"px,-50%,0)";
   remaining.push(item);
  }
  labFactoryMovingItems=remaining;
