@@ -2204,16 +2204,20 @@ function saveTotalFragments(value) {
 
 const LIFETIME_FRAGMENTS_STORAGE_KEY = "missileSurvivorLifetimeFragments";
 function readLifetimeFragments() {
+  const currentBalance = readTotalFragments();
   try {
     const saved = localStorage.getItem(LIFETIME_FRAGMENTS_STORAGE_KEY);
-    if (saved !== null) return Math.max(Number(saved) || 0, readTotalFragments());
-    const initial = readTotalFragments();
-    localStorage.setItem(LIFETIME_FRAGMENTS_STORAGE_KEY, String(initial));
-    return initial;
-  } catch { return readTotalFragments(); }
+    const lifetime = Math.max(0, Number(saved) || 0, currentBalance);
+    if (saved === null || Number(saved) !== lifetime) {
+      localStorage.setItem(LIFETIME_FRAGMENTS_STORAGE_KEY, String(lifetime));
+    }
+    return lifetime;
+  } catch { return currentBalance; }
 }
 function saveLifetimeFragments(value) {
-  try { localStorage.setItem(LIFETIME_FRAGMENTS_STORAGE_KEY, String(value)); } catch {}
+  const lifetime = Math.max(readLifetimeFragments(), Math.max(0, Number(value) || 0));
+  try { localStorage.setItem(LIFETIME_FRAGMENTS_STORAGE_KEY, String(lifetime)); } catch {}
+  return lifetime;
 }
 
 function createFragmentBurst(x, y, multiplier = 1) {
@@ -2337,6 +2341,9 @@ function awardMissileFragments(type, x, y) {
   saveTotalFragments(readTotalFragments() + amount);
   saveLifetimeFragments(readLifetimeFragments() + amount);
   syncRoadmapUnlocks();
+  if (typeof roadmapLifetimeCount !== "undefined" && roadmapLifetimeCount) {
+    roadmapLifetimeCount.textContent = readLifetimeFragments().toLocaleString();
+  }
   createFragmentBurst(x, y, type === "explosive" ? 3 : 1);
 }
 
