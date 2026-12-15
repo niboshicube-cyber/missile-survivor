@@ -44,7 +44,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
-  padding: 14px;
+  padding: 14px 14px 100px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -492,13 +492,19 @@ body.slow-motion .flame-trail {
 #labTestResetButton{display:block;width:100%;margin-top:13px;padding:10px 12px;border:1px solid #8c5360;border-radius:8px;background:rgba(100,39,53,.25);color:#e6a9b4;font-size:10px;font-weight:700;letter-spacing:.2px;cursor:pointer}#labTestResetButton:active{background:rgba(130,48,66,.42)}.lab-unlocked-card .mode-icon-wrap{height:38px;padding:3px 4px;gap:1px;background:rgba(255,255,255,.09)}.lab-unlocked-card .mode-icon-tile{width:31px;height:31px;flex-basis:31px}.lab-unlocked-card .mode-icon,.lab-unlocked-card .mode-icon.single{width:25px;height:25px;flex-basis:25px}.lab-unlocked-card .lab-mode-info{min-width:0;flex:1}.lab-unlocked-card strong{display:block;color:#edf5ff;font-size:11px}.lab-unlocked-card small{display:block;margin-top:2px;color:#8fa8c8;font-size:8px}.lab-empty-state{padding:17px 10px;border:1px dashed #405775;border-radius:9px;color:#8fa5c2;font-size:10px;line-height:1.8;text-align:center}
 .game.lab-active > :not(#bottomNav):not(#onlineRanking):not(#labScreen){display:none!important}
 #bottomNav {
+  position:fixed;
+  left:50%;
+  bottom:calc(8px + env(safe-area-inset-bottom));
+  z-index:1000;
   display:flex;
   align-items:center;
   justify-content:space-evenly;
-  width:100%;
-  max-width:360px;
-  margin:18px auto 8px;
+  width:min(100%, 360px);
+  margin:0;
   padding:8px 0;
+  transform:translateX(-50%);
+  background:rgba(15,21,35,.96);
+  border-radius:12px;
 }
 #bottomNav button {
   display:flex;
