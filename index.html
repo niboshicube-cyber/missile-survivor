@@ -2032,7 +2032,15 @@ if(localStorage.getItem(TEST_MODE_RESET_KEY)==="1"){
  unlockedMissileTypes.splice(0,unlockedMissileTypes.length,"normal");
  try{localStorage.removeItem(CUSTOM_MODES_STORAGE_KEY);localStorage.removeItem(TEST_MODE_RESET_KEY);localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes))}catch{}
 }
-for(const type of unlockedMissileTypes){if(type!=="normal")modeOptions.push({value:type,label:type.toUpperCase()})}
+function ensureRoadmapMogomogoMode(){
+ if(!unlockedMissileTypes.includes("mogomogo"))return;
+ const signature="mogomogo+normal";
+ let mode=customModes.find(m=>[...new Set(m.types)].sort().join("+")===signature);
+ if(!mode){mode={id:"roadmap_mogomogo_normal",types:["normal","mogomogo"]};customModes.push(mode);}
+ if(!modeOptions.some(option=>option.value===mode.id))modeOptions.push({value:mode.id,label:"MIX 2"});
+}
+ensureRoadmapMogomogoMode();
+for(const type of unlockedMissileTypes){if(type!=="normal"&&type!=="mogomogo")modeOptions.push({value:type,label:type.toUpperCase()})}
 function getModeTypes(value){if(value==="all")return["normal","fast","big","special","explosive","mogomogo"];if(value==="normalExplosive")return["normal","explosive"];const m=customModes.find(x=>x.id===value);return m?m.types.slice():[value]}
 
 function getRankingModeKey(value = selectedMode) {
@@ -4589,7 +4597,8 @@ function syncRoadmapUnlocks(){
  for(const milestone of ROADMAP_MILESTONES){
   if(lifetime<milestone.threshold||unlockedMissileTypes.includes(milestone.type))continue;
   unlockedMissileTypes.push(milestone.type);
-  if(!modeOptions.some(mode=>mode.value===milestone.type))modeOptions.push({value:milestone.type,label:milestone.type.toUpperCase()});
+  if(milestone.type==="mogomogo")ensureRoadmapMogomogoMode();
+  else if(!modeOptions.some(mode=>mode.value===milestone.type))modeOptions.push({value:milestone.type,label:milestone.type.toUpperCase()});
   newlyUnlocked.push(milestone);
  }
  if(newlyUnlocked.length){
@@ -4683,7 +4692,6 @@ function developRandomMode(){
   if(chosen.length===target){
    const types=chosen.slice();
    const signature=types.slice().sort().join("+");
-   if(types.includes("mogomogo")&&signature!=="mogomogo+normal")return;
    if(!existingSignatures.has(signature))availableByCount[target].push(types);
    return;
   }
