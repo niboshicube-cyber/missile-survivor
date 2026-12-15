@@ -4729,14 +4729,7 @@ function playDevelopmentReveal(types){
  overlay.classList.add("show");
  overlay.setAttribute("aria-hidden","false");
  playDevelopmentFanfare();
- window.clearTimeout(overlay._dismissTimer);
- overlay._dismissTimer=window.setTimeout(()=>{
-  overlay.classList.add("hide");
-  overlay.classList.remove("show");
-  overlay.setAttribute("aria-hidden","true");
- },1750);
  overlay.onclick=()=>{
-  window.clearTimeout(overlay._dismissTimer);
   overlay.classList.add("hide");
   overlay.classList.remove("show");
   overlay.setAttribute("aria-hidden","true");
