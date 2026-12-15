@@ -481,6 +481,10 @@ body.slow-motion .flame-trail {
 .lab-factory-roller.r1{left:7%}.lab-factory-roller.r2{left:27%}.lab-factory-roller.r3{left:47%}.lab-factory-roller.r4{left:67%}.lab-factory-roller.r5{left:87%}
 @keyframes labFactoryBelt{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.lab-factory-belt{animation:none;transform:translateX(0)}}
+.lab-status-silent{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.lab-fragment-counter{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;margin:0 auto 12px;color:#ffe18a;font-size:20px;font-weight:900}
+.lab-fragment-counter span{font-size:20px}
+.lab-development-card{display:flex;flex-direction:column;gap:10px}
 .lab-development-area{margin-top:14px;padding:14px 12px 15px;border:1px solid #496789;border-radius:14px;background:linear-gradient(145deg,rgba(27,43,66,.96),rgba(15,25,42,.96));box-shadow:0 8px 24px rgba(0,0,0,.22)}
 #labUnlockedToggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin:13px 0 0;padding:12px 13px;border:1px solid #496789;border-radius:9px;background:rgba(39,59,86,.85);color:#edf5ff;font-size:12px;font-weight:800;cursor:pointer}
 #labUnlockedToggle span{font-size:19px;color:#ffe18a;transition:transform .18s ease}
@@ -1470,7 +1474,7 @@ html.game-running .game {
   <div class="lab-development-area">
     <div class="lab-factory" role="img" aria-label="工場のベルトコンベアをゲーム内のミサイルや特殊兵器が流れていくアニメーション">
       <div class="lab-factory-building">
-        <span class="lab-factory-label">MISSILE PRODUCTION LINE</span>
+        
         <i class="lab-factory-window one"></i>
         <i class="lab-factory-window two"></i>
         <i class="lab-factory-window three"></i>
@@ -1484,20 +1488,15 @@ html.game-running .game {
         <i class="lab-factory-roller r1"></i><i class="lab-factory-roller r2"></i><i class="lab-factory-roller r3"></i><i class="lab-factory-roller r4"></i><i class="lab-factory-roller r5"></i>
       </div>
     </div>
-    <div class="lab-hero">
-      <div class="lab-orbit"></div>
-      <div class="lab-orbit lab-orbit-two"></div>
-      <div class="lab-hero-icon">✦</div>
-      <div class="lab-fragment-counter"><span>✧</span><strong id="labFragmentCount">0</strong></div>
-    </div>
-    <div class="lab-development-card"><div class="lab-cost-row"><span>コスト（固定）</span><strong id="labDevelopmentCost">✦ 100</strong></div><button id="labDevelopButton" type="button"><span>✧</span> 開発 <small id="labDevelopCostLabel">100</small></button><div id="labDevelopStatus" aria-live="polite"></div></div>
+    <div class="lab-fragment-counter"><span>✧</span><strong id="labFragmentCount">0</strong></div>
+    <div class="lab-development-card"><strong id="labDevelopmentCost">✦ 100</strong><button id="labDevelopButton" type="button"><span>✧</span> 開発 <small id="labDevelopCostLabel">100</small></button><div id="labDevelopStatus" aria-live="polite" class="lab-status-silent"></div></div>
     <div class="lab-unlocked-section">
-      <button id="labUnlockedToggle" type="button" aria-expanded="false" aria-controls="labUnlockedContent">開発済みミサイルを表示 <span aria-hidden="true">⌄</span></button>
+      <button id="labUnlockedToggle" type="button" aria-expanded="false" aria-controls="labUnlockedContent">開発済みモード <span aria-hidden="true">⌄</span></button>
       <div id="labUnlockedContent" hidden>
-        <div class="lab-section-heading"><h3>開発済みモード</h3><span id="labUnlockedCount">0</span></div>
-        <div id="labUnlockedList" class="lab-unlocked-list"><div class="lab-empty-state">まだありません</div></div>
+        <div class="lab-section-heading" aria-hidden="true"><span id="labUnlockedCount" hidden>0</span></div>
+        <div id="labUnlockedList" class="lab-unlocked-list"><div class="lab-empty-state" aria-hidden="true"></div></div>
       </div>
-      <button id="labTestResetButton" type="button">テスト用：モードを初期状態にリセット</button>
+      <button id="labTestResetButton" type="button">リセット</button>
     </div>
   </div>
 </section>
