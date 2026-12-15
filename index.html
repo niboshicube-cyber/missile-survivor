@@ -4636,12 +4636,6 @@ function renderLabScreen(){
   const card=document.createElement("div");
   card.className="lab-unlocked-card";
   card.appendChild(createModeIconWrap(mode.types));
-  const info=document.createElement("div");
-  info.className="lab-mode-info";
-  const title=document.createElement("strong");
-  title.textContent="MIX "+mode.types.length+" / "+mode.types.map(t=>names[t]).join(" + ");
-  info.append(title);
-  card.appendChild(info);
   labUnlockedList.appendChild(card);
  }
  if(unlockedMissileTypes.length<=1&&!customModes.length){
