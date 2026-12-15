@@ -132,9 +132,8 @@ h1 {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 2;
+  z-index: 0;
   pointer-events: none;
-  display: block;
 }
 
 #stage {
@@ -1194,8 +1193,8 @@ html.game-running .game {
   inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
   z-index: 0;
+  pointer-events: none;
 }
 
 
@@ -5004,28 +5003,6 @@ const starfield = document.getElementById("starfield");
 const starContext = starfield.getContext("2d");
 const stars = [];
 let starLastFrame = 0;
-const starSpeed = 24;
-const starVX = -starSpeed / Math.sqrt(1.1225);
-const starVY = starSpeed * 0.35 / Math.sqrt(1.1225);
-const starSpacing = 34;
-
-function createStar(rect, index, count, initial=false) {
-  const diagonal = Math.hypot(rect.width, rect.height);
-  const phase = initial
-    ? (index / count) * diagonal
-    : -Math.random() * diagonal * 0.25;
-  const lane = Math.random() * (rect.width + rect.height);
-  const x = rect.width + lane - phase;
-  const y = -lane * 0.35 + phase * (starVY / -starVX);
-  return {
-    x,
-    y,
-    size: 0.4 + Math.random() * 1.5,
-    vx: starVX,
-    vy: starVY,
-    alpha: 0.3 + Math.random() * 0.7
-  };
-}
 
 function resizeStarfield() {
   const rect = starfield.getBoundingClientRect();
@@ -5036,35 +5013,39 @@ function resizeStarfield() {
   starContext.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   stars.length = 0;
-  const count = Math.max(1, Math.floor(Math.hypot(rect.width, rect.height) / starSpacing));
+
+  const count = Math.floor(rect.width * rect.height / 1800);
+
   for (let i = 0; i < count; i++) {
-    const star = createStar(rect, i, count, true);
-    const travel = Math.hypot(rect.width, rect.height) * (i / count);
-    star.x = ((i * 97.13) % Math.max(1, rect.width));
-    star.y = ((i * 53.71) % Math.max(1, rect.height));
-    stars.push(star);
+    stars.push({
+      x: Math.random() * rect.width,
+      y: Math.random() * rect.height,
+      size: 0.4 + Math.random() * 1.5,
+      speed: 15 + Math.random() * 100,
+      alpha: 0.3 + Math.random() * 0.7
+    });
   }
 }
 
 function animateStarfield(now) {
   const rect = starfield.getBoundingClientRect();
-  const dt = starLastFrame ? Math.max(0, (now - starLastFrame) / 1000) : 0;
+  const dt = starLastFrame
+    ? Math.min((now - starLastFrame) / 1000, 0.05)
+    : 0;
+
   starLastFrame = now;
   starContext.clearRect(0, 0, rect.width, rect.height);
 
-  const diagonal = Math.hypot(rect.width, rect.height);
-  for (let i = 0; i < stars.length; i++) {
-    const star = stars[i];
-    star.x += star.vx * dt;
-    star.y += star.vy * dt;
+  for (const star of stars) {
+    star.x -= star.speed * dt * 0.72;
+    star.y -= star.speed * dt * 0.42;
 
-    if (star.x < -3 || star.y > rect.height + 3) {
-      const overshoot = Math.max(0, -3 - star.x, (star.y - rect.height - 3) / (star.vy / -star.vx));
-      star.x = rect.width + 3 + overshoot;
-      star.y = -3 - overshoot * star.vy / -star.vx;
-    }
+    if (star.x < -3) star.x = rect.width + 3;
+    if (star.y < -3) star.y = rect.height + 3;
 
-    starContext.fillStyle = `rgba(225, 239, 255, ${star.alpha})`;
+    starContext.fillStyle =
+      `rgba(225, 239, 255, ${star.alpha})`;
+
     starContext.beginPath();
     starContext.arc(star.x, star.y, star.size, 0, Math.PI * 2);
     starContext.fill();
