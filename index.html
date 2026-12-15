@@ -5030,18 +5030,21 @@ function resizeStarfield() {
 function animateStarfield(now) {
   const rect = starfield.getBoundingClientRect();
   const dt = starLastFrame
-    ? Math.min((now - starLastFrame) / 1000, 0.05)
+    ? Math.max(0, (now - starLastFrame) / 1000)
     : 0;
 
   starLastFrame = now;
   starContext.clearRect(0, 0, rect.width, rect.height);
 
-  for (const star of stars) {
-    star.x -= star.speed * dt * 0.72;
-    star.y -= star.speed * dt * 0.42;
+  const wrapWidth = rect.width + 6;
+  const wrapHeight = rect.height + 6;
 
-    if (star.x < -3) star.x = rect.width + 3;
-    if (star.y < -3) star.y = rect.height + 3;
+  for (const star of stars) {
+    const moveX = star.speed * dt * 0.72;
+    const moveY = star.speed * dt * 0.42;
+
+    star.x = ((star.x + 3 - moveX) % wrapWidth + wrapWidth) % wrapWidth - 3;
+    star.y = ((star.y + 3 - moveY) % wrapHeight + wrapHeight) % wrapHeight - 3;
 
     starContext.fillStyle =
       `rgba(225, 239, 255, ${star.alpha})`;
