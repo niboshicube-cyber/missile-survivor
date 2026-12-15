@@ -1355,6 +1355,23 @@ html.game-running .game {
 .lab-roadmap-threshold{color:#b8c8de;font-size:8px;font-variant-numeric:tabular-nums;line-height:1.1}
 @media(max-width:380px){.lab-roadmap-track{height:222px}.lab-roadmap-nodes{grid-template-rows:repeat(2,111px)}.lab-roadmap-icon{width:53px;height:53px;flex-basis:53px}.lab-roadmap-icon img{width:43px;height:43px}}
 
+
+/* 開発成功時の全画面カード演出 */
+#developmentRevealOverlay{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:rgba(2,5,14,.78);opacity:0;visibility:hidden;pointer-events:none;perspective:1100px}
+#developmentRevealOverlay.show{opacity:1;visibility:visible;pointer-events:auto;animation:developmentOverlayIn .32s ease-out both}
+#developmentRevealCard{position:absolute;left:50%;top:50%;display:flex;align-items:center;justify-content:center;min-width:150px;min-height:118px;padding:22px 26px;border:1px solid rgba(255,235,166,.95);border-radius:20px;background:linear-gradient(145deg,rgba(34,51,79,.98),rgba(10,19,37,.99));box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 28px rgba(255,202,91,.75),0 0 90px rgba(255,190,76,.5),inset 0 0 28px rgba(255,225,145,.18);transform:translate(-50%,-50%) translate(var(--reveal-x,0px),var(--reveal-y,0px)) translateZ(-900px) scale(.035) rotateX(24deg);transform-origin:center;opacity:0;filter:blur(7px)}
+#developmentRevealOverlay.show #developmentRevealCard{animation:developmentCardFly 1.25s cubic-bezier(.16,.82,.24,1) .08s both}
+#developmentRevealCard:before{content:"";position:absolute;inset:-18px;border-radius:28px;background:radial-gradient(ellipse,rgba(255,226,139,.38),rgba(255,190,76,.12) 45%,transparent 72%);z-index:-1;opacity:0;animation:developmentCardAura 1.25s ease-out .25s both}
+#developmentRevealCard .mode-icon-wrap{position:relative;z-index:1;min-height:64px;padding:8px 10px;gap:5px;background:rgba(255,255,255,.12);box-shadow:0 0 24px rgba(255,228,150,.48);border:1px solid rgba(255,255,255,.35);border-radius:12px}
+#developmentRevealCard .mode-icon-tile{width:48px;height:48px;flex-basis:48px}
+#developmentRevealCard .mode-icon,#developmentRevealCard .mode-icon.single{width:42px;height:42px;flex-basis:42px}
+@keyframes developmentOverlayIn{from{opacity:0}to{opacity:1}}
+@keyframes developmentCardFly{0%{opacity:0;filter:blur(8px);transform:translate(-50%,-50%) translate(var(--reveal-x,0px),var(--reveal-y,0px)) translateZ(-900px) scale(.035) rotateX(24deg)}48%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) translateZ(90px) scale(1.18) rotateX(-5deg)}68%{transform:translate(-50%,-50%) translateZ(0) scale(.94)}82%{transform:translate(-50%,-50%) translateZ(0) scale(1.035)}100%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) translateZ(0) scale(1)}}
+@keyframes developmentCardAura{0%{opacity:0;transform:scale(.25)}45%{opacity:1;transform:scale(1.18)}100%{opacity:.72;transform:scale(1)}}
+#developmentRevealOverlay.hide{animation:developmentOverlayOut .35s ease-in both}
+@keyframes developmentOverlayOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#developmentRevealOverlay.show,#developmentRevealOverlay.show #developmentRevealCard,#developmentRevealCard:before{animation-duration:.01ms}}
+
 </style>
 </head>
 
@@ -1533,6 +1550,8 @@ html.game-running .game {
 
 
 
+
+<div id="developmentRevealOverlay" aria-hidden="true"><div id="developmentRevealCard"></div></div>
 
 <div id="registrationOverlay" role="dialog" aria-modal="true" aria-labelledby="registrationTitle">
   <div id="registrationCard">
@@ -4694,6 +4713,35 @@ function playDevelopmentFanfare(){
   });
  }catch(error){}
 }
+function playDevelopmentReveal(types){
+ const overlay=document.getElementById("developmentRevealOverlay");
+ const card=document.getElementById("developmentRevealCard");
+ const factory=document.querySelector(".lab-factory");
+ if(!overlay||!card||!factory)return;
+ const factoryRect=factory.getBoundingClientRect();
+ const originX=factoryRect.left+factoryRect.width/2;
+ const originY=factoryRect.top+factoryRect.height/2;
+ card.style.setProperty("--reveal-x",(originX-window.innerWidth/2)+"px");
+ card.style.setProperty("--reveal-y",(originY-window.innerHeight/2)+"px");
+ card.replaceChildren(createModeIconWrap(types));
+ overlay.classList.remove("hide","show");
+ void overlay.offsetWidth;
+ overlay.classList.add("show");
+ overlay.setAttribute("aria-hidden","false");
+ playDevelopmentFanfare();
+ window.clearTimeout(overlay._dismissTimer);
+ overlay._dismissTimer=window.setTimeout(()=>{
+  overlay.classList.add("hide");
+  overlay.classList.remove("show");
+  overlay.setAttribute("aria-hidden","true");
+ },1750);
+ overlay.onclick=()=>{
+  window.clearTimeout(overlay._dismissTimer);
+  overlay.classList.add("hide");
+  overlay.classList.remove("show");
+  overlay.setAttribute("aria-hidden","true");
+ };
+}
 function animateLatestDevelopment(){
  const card=labUnlockedList.lastElementChild;
  if(!card||!card.classList.contains("lab-unlocked-card"))return;
@@ -4743,6 +4791,7 @@ function developRandomMode(){
  try{localStorage.setItem(CUSTOM_MODES_STORAGE_KEY,JSON.stringify(customModes));localStorage.setItem(UNLOCKED_TYPES_STORAGE_KEY,JSON.stringify(unlockedMissileTypes))}catch{}
  renderModeIllustrations();
  renderLabScreen();
+ playDevelopmentReveal(types);
  animateLatestDevelopment();
  labDevelopStatus.textContent="新しい組み合わせを開発しました！";
 }
