@@ -4683,6 +4683,7 @@ function developRandomMode(){
   if(chosen.length===target){
    const types=chosen.slice();
    const signature=types.slice().sort().join("+");
+   if(types.includes("mogomogo")&&signature!=="mogomogo+normal")return;
    if(!existingSignatures.has(signature))availableByCount[target].push(types);
    return;
   }
